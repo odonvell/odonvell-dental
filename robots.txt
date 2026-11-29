@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# `/design-system` is an internal review surface, and it is deliberately NOT
+# disallowed here. It emits `noindex, nofollow`, and a robots.txt block would
+# stop the page being crawled at all — which means that directive would never
+# be read, and the page would stay eligible for indexing without exclusion.
+# Everything public is allowed; the exclusion is enforced by the meta tag.
+
+Sitemap: https://odonvell-dental.pages.dev/sitemap.xml

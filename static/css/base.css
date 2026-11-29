@@ -1,0 +1,500 @@
+/* =========================================================================
+   ODONVELL DENTAL — BASE LAYER
+   Layer 2.  Modern reset + RTL-native typography + accessibility floor.
+   Phase: BUILD 01 (Foundation + Design System) — LOCKED once approved.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1 · RESET
+   ------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-block-start: calc(var(--header-h) + var(--space-md));
+  -webkit-tap-highlight-color: transparent;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd,
+ul, ol {
+  margin: 0;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+picture,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+svg {
+  flex: none;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+hr {
+  border: 0;
+  border-block-start: var(--hairline) solid var(--color-line);
+  margin: 0;
+}
+
+:target {
+  scroll-margin-block-start: calc(var(--header-h) + var(--space-lg));
+}
+
+/* Local hairline token (1 device pixel on retina where possible) */
+:root {
+  --hairline: 1px;
+}
+
+/* -------------------------------------------------------------------------
+   2 · DOCUMENT / RTL-NATIVE TYPOGRAPHY
+   Everything is written in logical properties, so the exact same rules
+   render correctly for [dir="rtl"] and [dir="ltr"]. No mirrored overrides.
+   ------------------------------------------------------------------------- */
+html {
+  background-color: var(--color-bg);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /*
+    `overflow-x: clip` rather than `hidden`. `hidden` would make the body a
+    scroll container, which silently breaks `position: sticky` on the site
+    header. `clip` suppresses horizontal overflow without that side effect.
+  */
+  overflow-x: clip;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Arabic and Latin numerics keep their own rhythm */
+[lang="ar"] {
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+[dir="rtl"] {
+  text-align: start;
+}
+
+/* Headings inherit the language-appropriate display face */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  color: var(--color-text-strong);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-display-lg);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+}
+
+h2 {
+  font-size: var(--text-display-sm);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+}
+
+h3 {
+  font-size: var(--text-title-lg);
+}
+
+h4 {
+  font-size: var(--text-title-md);
+}
+
+h5 {
+  font-size: var(--text-title-sm);
+}
+
+/* =========================================================================
+   ARABIC EDITORIAL HIERARCHY — BUILD 01 revision §2
+
+   The display face in Arabic is now editorial Naskh (Amiri) rather than a
+   single technical sans. Naskh sets a lighter colour and a smaller apparent
+   x-height than Fraunces, so an identical size/weight would render the Arabic
+   experience visibly weaker than the English one. Four adjustments restore
+   parity — this is optical correction, not decoration:
+
+     1. Weight steps to 400. Amiri has no 300, so asking for it would either
+        synthesise a fake light or fall back to Regular unpredictably.
+     2. Positive tracking on display sizes only. Naskh letterforms nearly touch
+        at large sizes and need a hair of air between them — but body text must
+        NOT get it, or running Arabic becomes loose and slow to read.
+     3. `text-wrap: pretty` rather than `balance`. Arabic headlines run longer
+        per unit of meaning, so balancing produces awkward single-word lines.
+     4. Numerals stay in the interface face. Amiri renders Arabic-Indic digits
+        by default, which would make phone numbers and dates inconsistent with
+        the rest of the system.
+   ========================================================================= */
+[lang="ar"] h1,
+[lang="ar"] h2,
+[lang="ar"] h3,
+[lang="ar"] h4,
+[lang="ar"] h5,
+[lang="ar"] h6,
+[lang="ar"] .t-display,
+[lang="ar"] .t-h1,
+[lang="ar"] .t-h2,
+[lang="ar"] .t-h3,
+[lang="ar"] .t-h4 {
+  font-weight: var(--fw-regular);
+  text-wrap: pretty;
+}
+
+[lang="ar"] h1,
+[lang="ar"] h2,
+[lang="ar"] .t-display,
+[lang="ar"] .t-h1,
+[lang="ar"] .t-h2 {
+  letter-spacing: 0.006em;
+}
+
+/* Numerals, Latin data and code always take the interface face, never the
+   Arabic display Naskh — tables, phone numbers and dates must match. */
+[lang="ar"] :is(code, kbd, samp, [data-numeric], .tabular) {
+  font-family: var(--font-body);
+}
+
+h6 {
+  font-size: var(--text-body-sm);
+  letter-spacing: var(--ls-title);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+strong,
+b {
+  font-weight: var(--fw-semibold);
+}
+
+small {
+  font-size: var(--text-caption);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 34%, transparent);
+  transition: color var(--dur-fast) var(--ease-out),
+              text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--od-olive) 32%, transparent);
+  color: var(--od-charcoal);
+}
+
+/* -------------------------------------------------------------------------
+   3 · FOCUS — one consistent, always-visible keyboard affordance
+   ------------------------------------------------------------------------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-2xs);
+}
+
+.on-dark :focus-visible,
+[data-surface="dark"] :focus-visible {
+  outline-color: var(--focus-color-inverse);
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-sm);
+  inset-inline-start: var(--space-sm);
+  z-index: var(--z-skip-link);
+  transform: translateY(-160%);
+  padding: var(--space-2xs) var(--space-sm);
+  background-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--text-caption);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-color: var(--od-ivory);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -------------------------------------------------------------------------
+   4 · SCROLL REVEAL — subtle, distance-limited, reduced-motion aware
+   ------------------------------------------------------------------------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance), 0);
+  transition: opacity var(--dur-reveal) var(--ease-editorial),
+              transform var(--dur-reveal) var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/*
+  Safety net.
+  Reveal animations hide content by default, which is only acceptable if
+  something is guaranteed to bring it back. Two escape hatches:
+    1. No JavaScript (`.js-ready` never added).
+    2. JavaScript enabled but site.js failed to load or boot, in which case the
+       inline guard in document.tsx adds `.reveal-fallback` after ~1.5s.
+  Under either condition everything is shown immediately.
+*/
+.no-js [data-reveal],
+html:not(.js-ready) [data-reveal],
+html.reveal-fallback [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* -------------------------------------------------------------------------
+   5 · REDUCED MOTION — respects the OS preference everywhere at once
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   6 · PRINT — clean, ink-friendly, no chrome
+   ------------------------------------------------------------------------- */
+@media print {
+  :root {
+    --color-bg: #fff;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .no-print,
+  [data-no-print] {
+    display: none !important;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  a::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: var(--od-ink-55);
+  }
+}
+
+/* =========================================================================
+   TYPOGRAPHY ROLE LAYER — BUILD 01 §05
+   The directive specifies twelve named text roles. Exposing them as classes
+   means future pages apply the approved hierarchy directly instead of
+   re-deriving size, line-height and tracking by hand — which is how type
+   systems drift. Every role reads from the token layer, so fluid scaling and
+   the Arabic remapping apply automatically.
+   ========================================================================= */
+.t-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display-xl);
+  line-height: var(--lh-display-xl);
+  letter-spacing: var(--ls-display-xl);
+  font-weight: var(--fw-regular);
+  color: var(--color-text-strong);
+  text-wrap: balance;
+}
+
+.t-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-display-lg);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  color: var(--color-text-strong);
+  text-wrap: balance;
+}
+
+.t-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-display-sm);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  color: var(--color-text-strong);
+  text-wrap: balance;
+}
+
+.t-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-title-lg);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  color: var(--color-text-strong);
+}
+
+.t-h4 {
+  font-family: var(--font-display);
+  font-size: var(--text-title-md);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  color: var(--color-text-strong);
+}
+
+.t-lede {
+  font-size: var(--text-lede);
+  line-height: var(--lh-lede);
+  color: var(--color-text-soft);
+  max-width: var(--measure-base);
+}
+
+.t-body-lg {
+  font-size: var(--text-body-lg);
+  line-height: var(--lh-body);
+  color: var(--color-text-soft);
+}
+
+.t-body {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+.t-body-sm {
+  font-size: var(--text-body-sm);
+  line-height: 1.7;
+  color: var(--color-text-soft);
+}
+
+.t-caption {
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* Navigation — interface voice, never the display face */
+.t-nav {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.t-button {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+}
+
+/* Label — small caps role for form labels, table keys and fact rows */
+.t-label {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--color-text-soft);
+}
+
+/* Arabic relaxes uppercase tracking: these scripts have no case, so heavy
+   uppercase styling would be both meaningless and visually wrong. */
+[lang="ar"] .t-label {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: var(--text-body-sm);
+}

@@ -1,0 +1,1559 @@
+/* =========================================================================
+   ODONVELL DENTAL — DESIGN SYSTEM COMPONENTS (PART 2)
+   Forms · Accordion · Tabs · Steps · Breadcrumbs · CTA band · Empty state ·
+   Domain components: Treatment · Doctor · Result · Journey · Concierge stub.
+   Phase: BUILD 01 (Foundation + Design System) — LOCKED once approved.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1 · FORMS
+   Large, comfortable targets. Labels always visible: never placeholder-only.
+   ------------------------------------------------------------------------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.form-grid {
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.form-grid--full { grid-template-columns: 1fr; }
+
+.form-row { display: flex; flex-direction: column; gap: var(--space-md); }
+
+@media (min-width: 48rem) {
+  .form-row--split { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.field--span-2 { grid-column: 1 / -1; }
+
+.field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: var(--text-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+}
+
+.field__optional {
+  font-size: var(--text-caption);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--color-text-faint);
+}
+
+.field__required {
+  color: var(--od-brass);
+  font-size: 0.9em;
+}
+
+.field__control {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  min-block-size: 2.95rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-body-sm);
+  line-height: 1.4;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out);
+}
+
+.field__control::placeholder { color: var(--color-text-faint); }
+
+.field__control:hover { border-color: var(--color-line-strong); }
+
+.field__control:focus-visible {
+  border-color: var(--color-text);
+  outline-offset: 1px;
+}
+
+.field__control:disabled,
+.field__control[aria-disabled="true"] {
+  background-color: var(--color-surface-sunken);
+  cursor: not-allowed;
+  color: var(--color-text-muted);
+}
+
+textarea.field__control {
+  min-block-size: 7.5rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+select.field__control {
+  appearance: none;
+  padding-inline-end: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%235f594f' stroke-width='1.3'%3E%3Cpath d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.72rem;
+}
+
+[dir="rtl"] select.field__control {
+  background-position: left 1rem center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%235f594f' stroke-width='1.3'%3E%3Cpath d='M11 1.5 6 6.5 1 1.5'/%3E%3C/svg%3E");
+}
+
+/* Native date/time pickers need help to stay premium */
+.field__control[type="date"],
+.field__control[type="time"] {
+  font-variant-numeric: tabular-nums;
+  min-block-size: 2.95rem;
+}
+
+.field__hint {
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  display: none;
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  color: var(--od-danger);
+}
+
+.field[data-invalid="true"] .field__control {
+  border-color: var(--od-danger);
+  background-color: var(--od-danger-soft);
+}
+
+.field[data-invalid="true"] .field__error { display: flex; gap: 0.4em; align-items: center; }
+
+/* Increase target size for date/time on touch devices */
+@media (pointer: coarse) {
+  .field__control { min-block-size: 3.15rem; font-size: var(--text-body); }
+}
+
+/* =========================================================================
+   FLOATING LABEL FIELDS — BUILD 01 revision §3
+
+   A field variant where the label begins inside the control and lifts into the
+   space above it once the field is focused or filled. The point is not novelty:
+   it removes the vertical stack of label-above-input, which is what made the
+   form read as a technical panel, and it lets the control itself carry the
+   value at full size.
+
+   Contract:
+     - The control MUST carry placeholder=" " (a single space). The
+       :placeholder-shown selector only matches when a placeholder attribute
+       exists, and that is what drives the "has value" state with no JS.
+     - `:has()` is already used elsewhere in this stylesheet for the same
+       purpose, so it introduces no new compatibility requirement.
+     - The label remains a real <label for>, so clicking it still focuses the
+       control and the accessible name is unchanged.
+   ========================================================================= */
+.field--float {
+  position: relative;
+}
+
+.field--float .field__control {
+  /* Room above the value for the floated label, and asymmetric so the resting
+     label sits on the optical centre line of the control. */
+  padding-block: 1.6rem 0.55rem;
+  padding-inline: 1rem;
+  min-block-size: 3.5rem;
+}
+
+.field--float .field__label {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: 1.06rem;
+  margin: 0;
+  display: block;
+  pointer-events: none;
+  /* Scale from the logical start edge so the floated label grows away from the
+     text it belongs to, in both directions. */
+  transform-origin: left top;
+  transition: transform var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              font-size var(--dur-fast) var(--ease-out);
+}
+
+[dir="rtl"] .field--float .field__label { transform-origin: right top; }
+
+/* Floated: focused, or already carrying a value. */
+.field--float:focus-within .field__label,
+.field--float:has(.field__control:not(:placeholder-shown)) .field__label,
+.field--float.is-filled .field__label {
+  transform: translateY(-0.78rem) scale(0.84);
+  color: var(--color-text-muted);
+}
+
+.field--float:focus-within .field__label { color: var(--od-olive-deep); }
+
+/* Textarea variant: the label rests at the first line, then lifts clear. */
+.field--float textarea.field__control {
+  padding-block: 1.7rem 0.9rem;
+  min-block-size: 8rem;
+}
+
+/* Selects have no placeholder, so they are always "filled" — the label starts
+   lifted and never animates back down. That is correct, not a bug. */
+.field--float select.field__control { padding-block: 1.6rem 0.55rem; }
+.field--float:has(select) .field__label,
+.field--float.is-filled .field__label { transform: translateY(-0.78rem) scale(0.84); }
+
+/* -------------------------------------------------------------------------
+   Date field — revision §3
+   Native date controls render a platform-native icon that ignores the design
+   system entirely. The appearance is normalised and the indicator is replaced
+   with a hairline glyph drawn in the palette, flipped in RTL.
+   ------------------------------------------------------------------------- */
+.field__control[type="date"] {
+  color-scheme: light;
+  /* Chrome/Safari reserve space for the indicator; keep the value clear of it */
+  padding-inline-end: 2.75rem;
+}
+
+.field__control[type="date"]::-webkit-calendar-picker-indicator {
+  /* Neutralise the platform-blue default so it belongs to the palette */
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.field__control[type="date"]:hover::-webkit-calendar-picker-indicator { opacity: 0.85; }
+
+[dir="rtl"] .field__control[type="date"]::-webkit-calendar-picker-indicator {
+  /* The indicator is pinned to the physical end of the control, which is the
+     left edge in RTL — mirror it back to the reading end. */
+  transform: scaleX(-1);
+}
+
+/* Empty date fields would otherwise show a locale-dependent placeholder at
+   full weight, which reads as a filled field. */
+.field__control[type="date"]:in-range { color: var(--color-text); }
+
+/* -------------------------------------------------------------------------
+   Checkbox & radio — revision §3
+   The native control is kept (so keyboard, assistive tech and form semantics
+   are untouched) and restyled rather than replaced by a div.
+   ------------------------------------------------------------------------- */
+.choice input[type="checkbox"],
+.choice input[type="radio"] {
+  accent-color: var(--od-charcoal);
+}
+
+/* Checkbox + radio — custom but native-focusable */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+  color: var(--color-text-soft);
+  cursor: pointer;
+  padding-block: 0.25rem;
+}
+
+.choice input[type="checkbox"],
+.choice input[type="radio"] {
+  appearance: none;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  margin-block-start: 0.22em;
+  flex: none;
+  border: var(--hairline) solid var(--color-line-strong);
+  border-radius: var(--radius-2xs);
+  background-color: var(--color-surface);
+  display: grid;
+  place-content: center;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out);
+}
+
+.choice input[type="radio"] { border-radius: 50%; }
+
+.choice input:checked {
+  background-color: var(--od-charcoal);
+  border-color: var(--od-charcoal);
+}
+
+.choice input[type="checkbox"]:checked::after {
+  content: "";
+  inline-size: 0.62rem;
+  block-size: 0.32rem;
+  border-block-end: 1.6px solid var(--od-ivory);
+  border-inline-end: 1.6px solid var(--od-ivory);
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.choice input[type="radio"]:checked::after {
+  content: "";
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  border-radius: 50%;
+  background-color: var(--od-ivory);
+}
+
+.choice:hover input { border-color: var(--color-text); }
+
+/* Selection cards (used by the booking flow in BUILD 07) */
+.choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: var(--space-md);
+  background-color: var(--color-surface);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-base) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out);
+}
+
+.choice-card:hover { border-color: var(--color-line-strong); }
+
+.choice-card:has(input:checked) {
+  border-color: var(--od-charcoal);
+  background-color: #fff;
+}
+
+.choice-card:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+.choice-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice-card__title { font-size: var(--text-body); font-weight: var(--fw-medium); }
+.choice-card__text { font-size: var(--text-caption); color: var(--color-text-muted); line-height: 1.55; }
+
+/* Form status / result messaging — never claims a submission that did not happen */
+.form-status {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) solid var(--color-line);
+  border-inline-start: 2px solid var(--od-olive);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface);
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+  color: var(--color-text-soft);
+}
+
+.form-status--demo { border-inline-start-color: var(--od-brass); }
+
+/* -------------------------------------------------------------------------
+   2 · ACCORDION  (native <details>, no JS dependency)
+   ------------------------------------------------------------------------- */
+.accordion {
+  border-block-start: var(--hairline) solid var(--color-line);
+}
+
+.accordion__item {
+  border-block-end: var(--hairline) solid var(--color-line);
+}
+
+.accordion__summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: var(--text-title-sm);
+  line-height: 1.4;
+  color: var(--color-text-strong);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.accordion__summary::-webkit-details-marker { display: none; }
+.accordion__summary:hover { color: var(--od-olive-deep); }
+
+.accordion__summary:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.accordion__sign {
+  position: relative;
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  margin-block-start: 0.45em;
+  flex: none;
+}
+
+.accordion__sign::before,
+.accordion__sign::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: var(--hairline);
+  background-color: currentColor;
+  transition: transform var(--dur-base) var(--ease-out),
+              opacity var(--dur-base) var(--ease-out);
+}
+
+.accordion__sign::after { transform: rotate(90deg); }
+
+.accordion__item[open] .accordion__sign::after { transform: rotate(0); opacity: 0; }
+
+.accordion__panel {
+  padding-block-end: var(--space-lg);
+  max-width: var(--measure-base);
+  font-size: var(--text-body-sm);
+  line-height: var(--lh-body);
+  color: var(--color-text-soft);
+}
+
+.accordion__panel > * + * { margin-block-start: var(--space-sm); }
+
+/* Panel entrance: opacity only. Cheap, calm, never distracting. */
+.accordion__item[open] .accordion__panel {
+  animation: od-fade-in var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes od-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* -------------------------------------------------------------------------
+   3 · TABS  (progressive enhancement: works as links without JS)
+   ------------------------------------------------------------------------- */
+.tabs {
+  display: flex;
+  gap: var(--space-lg);
+  border-block-end: var(--hairline) solid var(--color-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-block: 0.9rem;
+  font-size: var(--text-body-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.01em;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--hairline) * -1);
+  block-size: 2px;
+  background-color: transparent;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.tab:hover { color: var(--color-text); }
+
+.tab[aria-selected="true"] { color: var(--color-text-strong); }
+.tab[aria-selected="true"]::after { background-color: var(--od-charcoal); }
+
+.tab__count {
+  font-size: var(--text-eyebrow);
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-panel {
+  padding-block-start: var(--space-xl);
+}
+
+.tab-panel[hidden] { display: none; }
+
+/* -------------------------------------------------------------------------
+   4 · STEPS  (used by the ODONVELL Experience journey + booking flow)
+   ------------------------------------------------------------------------- */
+.steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-lg);
+  counter-reset: od-journey;
+}
+
+@media (min-width: 46rem) {
+  .steps { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-xl); }
+}
+
+.step {
+  counter-increment: od-journey;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-line-strong);
+  position: relative;
+}
+
+/* The active marker grows only when the step is current — no default dot spam */
+.step::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--hairline) * -1);
+  inset-inline-start: 0;
+  inline-size: 2.25rem;
+  block-size: 2px;
+  background-color: var(--od-olive);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+[dir="rtl"] .step::before { transform-origin: right center; }
+.step.is-active::before,
+.step[aria-current="step"]::before { transform: scaleX(1); }
+
+.step__index {
+  font-family: var(--font-editorial);
+  font-size: var(--text-caption);
+  letter-spacing: 0.16em;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.step__title { font-size: var(--text-title-sm); line-height: 1.3; }
+
+.step__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.65;
+  color: var(--color-text-soft);
+}
+
+.step__meta {
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+  letter-spacing: 0.05em;
+  margin-block-start: var(--space-2xs);
+}
+
+.step--inverse { border-block-start-color: var(--color-line-inverse); }
+.step--inverse .step__title { color: var(--color-text-inverse); }
+.step--inverse .step__text { color: var(--color-text-inverse-soft); }
+.step--inverse .step__index { color: var(--color-text-inverse-soft); }
+.step--inverse::before { background-color: var(--od-brass-soft); }
+
+/* Horizontal progress rail for the booking flow (BUILD 07 consumes this) */
+.progress-rail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  list-style: none;
+  padding: 0;
+}
+
+.progress-rail__node {
+  flex: none;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  display: grid;
+  place-content: center;
+  border: var(--hairline) solid var(--color-line-strong);
+  border-radius: 50%;
+  font-size: var(--text-eyebrow);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-rail__node[aria-current="step"] {
+  background-color: var(--od-charcoal);
+  border-color: var(--od-charcoal);
+  color: var(--od-ivory);
+}
+
+.progress-rail__node.is-done {
+  border-color: var(--od-olive);
+  color: var(--od-olive);
+}
+
+.progress-rail__line {
+  flex: 1 1 auto;
+  block-size: var(--hairline);
+  background-color: var(--color-line);
+  min-inline-size: 1rem;
+}
+
+/* -------------------------------------------------------------------------
+   5 · BREADCRUMBS
+   ------------------------------------------------------------------------- */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55em;
+  list-style: none;
+  padding: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+.breadcrumbs li { display: inline-flex; align-items: center; gap: 0.55em; }
+
+.breadcrumbs a { text-decoration: none; }
+.breadcrumbs a:hover { text-decoration: underline; }
+
+.breadcrumbs li + li::before {
+  content: "";
+  inline-size: 0.32rem;
+  block-size: 0.32rem;
+  border-block-start: var(--hairline) solid currentColor;
+  border-inline-end: var(--hairline) solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.5;
+}
+
+[dir="rtl"] .breadcrumbs li + li::before { transform: rotate(-135deg); }
+
+.breadcrumbs [aria-current="page"] { color: var(--color-text-soft); }
+
+/* -------------------------------------------------------------------------
+   6 · CTA BAND — the recurring conversion section
+   ------------------------------------------------------------------------- */
+.cta-band {
+  position: relative;
+  background-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  overflow: hidden;
+}
+
+.cta-band__inner {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: end;
+}
+
+@media (min-width: 62rem) {
+  .cta-band__inner {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-3xl);
+  }
+}
+
+.cta-band__title {
+  font-size: var(--text-display-sm);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  color: var(--color-text-inverse);
+  max-width: 22ch;
+}
+
+.cta-band__lede {
+  font-size: var(--text-lede);
+  line-height: var(--lh-lede);
+  color: var(--color-text-inverse-soft);
+  max-width: var(--measure-narrow);
+  margin-block-start: var(--space-sm);
+}
+
+.cta-band__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.cta-band__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-line-inverse);
+}
+
+/* -------------------------------------------------------------------------
+   7 · EMPTY STATE / PHASE PLACEHOLDER
+   Used by phase holders so no link ever dead-ends during staged builds.
+   ------------------------------------------------------------------------- */
+.phase-note {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+  border: var(--hairline) dashed var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  max-width: var(--container-narrow);
+}
+
+.phase-note__label {
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--od-brass);
+}
+
+.phase-note__title { font-size: var(--text-title-md); }
+
+.phase-note__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.7;
+  color: var(--color-text-soft);
+  max-width: var(--measure-base);
+}
+
+/* -------------------------------------------------------------------------
+   8 · DOMAIN — TREATMENT
+   ------------------------------------------------------------------------- */
+.treatment-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: start;
+  padding-block: var(--space-lg);
+  border-block-start: var(--hairline) solid var(--color-line);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.treatment-card:hover { background-color: color-mix(in srgb, var(--od-bone) 55%, transparent); }
+
+.treatment-card__index {
+  font-family: var(--font-editorial);
+  font-size: var(--text-caption);
+  letter-spacing: 0.14em;
+  color: var(--color-text-faint);
+  padding-block-start: 0.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.treatment-card__main { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.treatment-card__title {
+  font-size: var(--text-title-lg);
+  line-height: 1.25;
+  color: var(--color-text-strong);
+}
+
+.treatment-card__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.7;
+  color: var(--color-text-soft);
+  max-width: var(--measure-base);
+}
+
+.treatment-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-block-start: 0.35rem; }
+
+.treatment-card__go {
+  align-self: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  display: grid;
+  place-content: center;
+  border: var(--hairline) solid var(--color-line);
+  border-radius: 50%;
+  color: var(--color-text);
+  transition: background-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out);
+}
+
+.treatment-card:hover .treatment-card__go {
+  background-color: var(--od-charcoal);
+  border-color: var(--od-charcoal);
+  color: var(--od-ivory);
+}
+
+/* The card arrow follows the same rule as the button arrow: it points the way
+   the audience reads forward. English right, Arabic left, so the glyph is
+   mirrored under RTL. See the ACTION ARROW DIRECTION note in components.css. */
+[dir="rtl"] .treatment-card__go svg { transform: scaleX(-1); }
+
+/* -------------------------------------------------------------------------
+   9 · DOMAIN — DOCTOR
+   Editorial profile composition, not a repeating avatar grid.
+   ------------------------------------------------------------------------- */
+.doctor-feature {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: end;
+}
+
+@media (min-width: 62rem) {
+  .doctor-feature { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-3xl); }
+}
+
+.doctor-feature__name {
+  font-size: var(--text-display-sm);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+}
+
+.doctor-feature__role {
+  font-size: var(--text-body-sm);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.doctor-feature__quote {
+  font-family: var(--font-display);
+  font-size: var(--text-title-md);
+  line-height: 1.5;
+  color: var(--color-text-soft);
+  max-width: var(--measure-narrow);
+  border-inline-start: 2px solid var(--color-line-strong);
+  padding-inline-start: var(--space-md);
+}
+
+.fact-list {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 40rem) {
+  .fact-list { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-block-start: var(--space-xs);
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+}
+
+.fact__key {
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.fact__value { font-size: var(--text-body-sm); line-height: 1.6; color: var(--color-text-soft); }
+
+.doctor-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.doctor-card__name { font-size: var(--text-title-sm); }
+.doctor-card__role { font-size: var(--text-caption); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+
+/* -------------------------------------------------------------------------
+   10 · DOMAIN — RESULT (before / after)
+   One frame, one consistent treatment, no novelty slider chrome on mobile.
+   ------------------------------------------------------------------------- */
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.result-card__pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--hairline);
+  background-color: var(--color-line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+
+.result-card__pane {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--od-bone);
+}
+
+.result-card__pane img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: saturate(0.94) contrast(1.02);
+}
+
+.result-card__flag {
+  position: absolute;
+  inset-block-start: var(--space-2xs);
+  inset-inline-start: var(--space-2xs);
+  padding: 0.2em 0.55em;
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background-color: color-mix(in srgb, var(--od-charcoal) 82%, transparent);
+  color: var(--od-ivory);
+  border-radius: var(--radius-2xs);
+  backdrop-filter: none;
+}
+
+.result-card__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: space-between;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+/* Comparison control used on the Results page (BUILD 05 consumes this) */
+.compare {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  aspect-ratio: 16 / 10;
+  background-color: var(--od-bone);
+}
+
+.compare img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+.compare__before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--compare-pos, 50%)) 0 0);
+}
+
+[dir="rtl"] .compare__before {
+  clip-path: inset(0 0 0 calc(100% - var(--compare-pos, 50%)));
+}
+
+.compare__handle-line {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--compare-pos, 50%);
+  inline-size: var(--hairline);
+  background-color: rgba(247, 244, 238, 0.85);
+  pointer-events: none;
+}
+
+.compare__input {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--space-sm);
+  inline-size: 78%;
+  margin-inline: auto;
+  accent-color: var(--od-olive);
+}
+
+/* -------------------------------------------------------------------------
+   11 · DOMAIN — JOURNEY TIMELINE (Patient Experience)
+   ------------------------------------------------------------------------- */
+.timeline {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-block: var(--space-lg);
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+}
+
+.timeline__item:first-child { border-block-start: 0; padding-block-start: 0; }
+
+.timeline__marker {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.timeline__marker::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.6rem calc(var(--space-lg) * -1);
+  inset-inline-start: 50%;
+  inline-size: var(--hairline);
+  background-color: var(--color-line);
+}
+
+.timeline__item:last-child .timeline__marker::before { display: none; }
+
+.timeline__dot {
+  position: relative;
+  z-index: 1;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  margin-block-start: 0.5rem;
+  border-radius: 50%;
+  border: var(--hairline) solid var(--color-text-faint);
+  background-color: var(--color-bg);
+}
+
+.timeline__item.is-active .timeline__dot { background-color: var(--od-olive); border-color: var(--od-olive); }
+
+.timeline__body { display: flex; flex-direction: column; gap: 0.45rem; }
+
+.timeline__title { font-size: var(--text-title-sm); }
+
+.timeline__text { font-size: var(--text-body-sm); line-height: 1.7; color: var(--color-text-soft); max-width: var(--measure-base); }
+
+.timeline__tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-block-start: 0.35rem; }
+
+/* -------------------------------------------------------------------------
+   12 · DOMAIN — AI CONCIERGE SURFACE (shell only in BUILD 01)
+   The concierge must never dominate the page: a small, anchored affordance.
+   ------------------------------------------------------------------------- */
+.concierge-trigger {
+  position: fixed;
+  inset-block-end: var(--space-md);
+  inset-inline-end: var(--space-md);
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.1rem;
+  background-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.05em;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--dur-fast) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out);
+}
+
+.concierge-trigger:hover { transform: translate3d(0, calc(var(--shift-hover) * -1), 0); }
+
+@media (max-width: 30rem) {
+  .concierge-trigger { inset-inline: var(--space-md); justify-content: center; }
+}
+
+/* -------------------------------------------------------------------------
+   13 · QUOTE / TESTIMONIAL
+   Fictional demo content is always labelled as such.
+   ------------------------------------------------------------------------- */
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: var(--measure-narrow);
+}
+
+.quote__text {
+  font-family: var(--font-display);
+  font-size: var(--text-title-md);
+  line-height: 1.5;
+  color: var(--color-text-strong);
+}
+
+.quote__attribution {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+.quote--inverse .quote__text { color: var(--color-text-inverse); }
+.quote--inverse .quote__attribution { color: var(--color-text-inverse-soft); }
+
+/* -------------------------------------------------------------------------
+   14 · GRID UTILITIES — deliberately few
+   ------------------------------------------------------------------------- */
+.grid {
+  display: grid;
+  gap: var(--measure-grid-gap);
+}
+
+.grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.grid--3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.grid--split { grid-template-columns: 1fr; }
+
+@media (min-width: 62rem) {
+  .grid--split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.grid--aside {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 62rem) {
+  .grid--aside { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3xl); align-items: start; }
+}
+
+/* -------------------------------------------------------------------------
+   15 · UTILITY CLASSES — small, explicit, no framework bloat
+   ------------------------------------------------------------------------- */
+.text-center { text-align: center; }
+.measure-narrow { max-width: var(--measure-narrow); }
+.measure-base { max-width: var(--measure-base); }
+.measure-wide { max-width: var(--measure-wide); }
+.stack-sm { display: flex; flex-direction: column; gap: var(--space-sm); }
+.stack-md { display: flex; flex-direction: column; gap: var(--space-md); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--space-lg); }
+.stack-xl { display: flex; flex-direction: column; gap: var(--space-xl); }
+.row-wrap { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+.push-end { margin-block-start: auto; }
+.mt-2xs { margin-block-start: var(--space-2xs); }
+.mt-sm { margin-block-start: var(--space-sm); }
+.mt-md { margin-block-start: var(--space-md); }
+.mt-lg { margin-block-start: var(--space-lg); }
+.mt-xl { margin-block-start: var(--space-xl); }
+.mt-2xl { margin-block-start: var(--space-2xl); }
+.text-soft { color: var(--color-text-soft); }
+.text-muted { color: var(--color-text-muted); }
+.text-inverse { color: var(--color-text-inverse); }
+.lede { font-size: var(--text-lede); line-height: var(--lh-lede); color: var(--color-text-soft); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* =========================================================================
+   PREVIEW COMPONENTS — BUILD 01 §21, §22
+   Reusable "preview" patterns for listings. Each one is the compact form of a
+   detail page, so BUILD 03–05 compose listings without re-inventing cards.
+
+   Shared rule: every preview is a single focusable anchor wrapping its own
+   heading, never a card containing a separate "read more" link — that pattern
+   creates duplicate tab stops and confuses screen-reader users.
+   ========================================================================= */
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  color: inherit;
+  text-decoration: none;
+  block-size: 100%;
+}
+
+.preview__media {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--od-bone);
+  border-radius: var(--radius-sm);
+}
+
+.preview__media > img {
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+.preview:hover .preview__media > img { transform: scale(1.025); }
+
+.preview__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.preview__title {
+  font-size: var(--text-title-sm);
+  line-height: 1.3;
+  color: var(--color-text-strong);
+}
+
+.preview__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.65;
+  color: var(--color-text-soft);
+}
+
+.preview__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-block-start: auto;
+  padding-block-start: var(--space-sm);
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+/* Focus visibility for the whole preview block, not just the media */
+.preview:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+/* ---- Treatment preview --------------------------------------------------
+   Numbered editorial row. Used on the Treatments index and in "related
+   treatments" blocks. */
+.treatment-preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-sm) var(--space-md);
+  padding-block: var(--space-lg);
+  border-block-start: var(--hairline) solid var(--color-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.treatment-preview__index {
+  font-family: var(--font-editorial);
+  font-size: var(--text-caption);
+  letter-spacing: 0.14em;
+  color: var(--color-text-faint);
+  padding-block-start: 0.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+.treatment-preview__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.treatment-preview__title {
+  font-size: var(--text-title-md);
+  line-height: 1.25;
+  color: var(--color-text-strong);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.treatment-preview:hover .treatment-preview__title { color: var(--color-hover-text); }
+
+.treatment-preview__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.7;
+  color: var(--color-text-soft);
+  max-width: var(--measure-base);
+}
+
+/* ---- Doctor preview -----------------------------------------------------
+   Editorial portrait + credentials. Portrait is intentionally reduced in
+   weight (no heavy frame) so expertise text carries the composition. */
+.doctor-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  color: inherit;
+  text-decoration: none;
+  block-size: 100%;
+}
+
+.doctor-preview__name {
+  font-size: var(--text-title-sm);
+  line-height: 1.3;
+}
+
+.doctor-preview__role {
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+[lang="ar"] .doctor-preview__role { text-transform: none; letter-spacing: 0.02em; }
+
+.doctor-preview__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-sm);
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+  /* The base reset only strips bullets from lists that declare role="list",
+     and this list must NOT declare it — its items are short factual values
+     ("Restorative dentistry", "Arabic · English") whose count is meaningful
+     to a screen-reader user. */
+  list-style: none;
+  padding: 0;
+}
+
+/* Hairline separators between meta values, drawn with a pseudo-element so the
+   text itself stays plain and copyable. */
+.doctor-preview__meta > li + li::before {
+  content: "";
+  display: inline-block;
+  inline-size: var(--hairline);
+  block-size: 0.7em;
+  margin-inline-end: var(--space-sm);
+  background-color: var(--color-line-strong);
+  vertical-align: middle;
+}
+
+/* ---- Result preview -----------------------------------------------------
+   Before/after pair. Both panes share one ratio and one object-position so the
+   comparison is honest (see .img-result). */
+.result-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  color: inherit;
+  text-decoration: none;
+  block-size: 100%;
+}
+
+.result-preview__pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--hairline);
+  background-color: var(--color-line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.result-preview__pane {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--od-bone);
+}
+
+.result-preview__pane > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  filter: saturate(0.94) contrast(1.02);
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+.result-preview:hover .result-preview__pane > img { transform: scale(1.02); }
+
+/* Before/After tag. Sits over the image rather than beside it, so the two
+   panes stay the same size and the pair reads as one comparison. Logically
+   positioned, so it mirrors into the correct corner in Arabic. */
+.result-preview__tag {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  padding: 0.35rem 0.6rem;
+  background-color: rgba(35, 33, 30, 0.82);
+  color: var(--od-ivory);
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  border-start-end-radius: var(--radius-2xs);
+}
+
+[lang="ar"] .result-preview__tag { letter-spacing: 0.02em; }
+
+/* The skeleton placeholder is a <div role="img">, so it needs the same
+   sizing the <img> rules give a real photograph. */
+.result-preview__pane > [role="img"] {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.result-preview__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+/* ---- Testimonial --------------------------------------------------------
+   Fictional sample voices are always labelled. The label is part of the
+   component, not an optional extra, so it cannot be forgotten. */
+.testimonial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  block-size: 100%;
+}
+
+.testimonial__quote {
+  font-family: var(--font-display);
+  font-size: var(--text-title-sm);
+  line-height: 1.55;
+  color: var(--color-text-strong);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.testimonial__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-block-start: auto;
+  padding-block-start: var(--space-sm);
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+}
+
+.testimonial__name {
+  font-size: var(--text-caption);
+  color: var(--color-text-soft);
+}
+
+.testimonial__context {
+  font-size: var(--text-caption);
+  color: var(--color-text-faint);
+}
+
+.testimonial--inverse {
+  background-color: transparent;
+  border-color: var(--color-line-inverse);
+}
+
+.testimonial--inverse .testimonial__quote { color: var(--color-text-inverse); }
+.testimonial--inverse .testimonial__name { color: var(--color-text-inverse-soft); }
+.testimonial--inverse .testimonial__context { color: var(--color-text-inverse-soft); }
+.testimonial--inverse .testimonial__foot { border-block-start-color: var(--color-line-inverse); }
+
+/* ---- FAQ --------------------------------------------------------------
+   Wrapper that pairs a heading with the approved accordion pattern, plus an
+   optional "still have questions" foot. Used on treatment pages and /faq. */
+.faq-block {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 62rem) {
+  .faq-block { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-3xl); }
+}
+
+.faq-block__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-self: start;
+}
+
+@media (min-width: 62rem) {
+  .faq-block__intro { position: sticky; inset-block-start: calc(var(--header-h) + var(--space-lg)); }
+}
+
+/* ---- Booking CTA ------------------------------------------------------
+   The dedicated conversion component (§21). Distinct from the general CtaBand:
+   it states the practical facts (duration, commitment, contact route) beside
+   the action, because trust at the point of conversion comes from specifics. */
+.booking-cta {
+  display: grid;
+  gap: var(--space-xl);
+  padding: clamp(1.75rem, 4vw, 3rem);
+  background-color: var(--color-bg-veil);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 62rem) {
+  .booking-cta { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: var(--space-2xl); }
+}
+
+.booking-cta__main { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.booking-cta__title {
+  font-size: var(--text-display-sm);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  color: var(--color-text-strong);
+  max-width: 24ch;
+}
+
+.booking-cta__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.75;
+  color: var(--color-text-soft);
+  max-width: var(--measure-base);
+}
+
+.booking-cta__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-self: start;
+}
+
+.booking-cta__fact {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: flex-start;
+  padding-block: var(--space-sm);
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+  font-size: var(--text-body-sm);
+  color: var(--color-text-soft);
+}
+
+.booking-cta__fact:first-child { border-block-start: 0; padding-block-start: 0; }
+
+.booking-cta__fact-icon {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  margin-block-start: 0.2rem;
+  flex: none;
+  color: var(--od-olive);
+}
+
+/* ---- Technology / credential tile ------------------------------------
+   Restrained, borderless-by-default tile for §22 clinical technology. Uses a
+   hairline rule rather than a box, so a row of these does not read as a
+   generic feature-card grid. */
+.tech-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-line);
+}
+
+.tech-item__index {
+  font-family: var(--font-editorial);
+  font-size: var(--text-caption);
+  letter-spacing: 0.16em;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tech-item__title { font-size: var(--text-title-sm); line-height: 1.35; }
+
+.tech-item__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.7;
+  color: var(--color-text-soft);
+}
+
+.tech-item__benefit {
+  margin-block-start: var(--space-2xs);
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+  line-height: 1.6;
+}
+
+.tech-item__benefit::before {
+  content: "";
+  inline-size: 0.85rem;
+  block-size: var(--hairline);
+  background-color: var(--od-olive);
+  margin-block-start: 0.65em;
+  flex: none;
+}

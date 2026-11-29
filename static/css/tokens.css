@@ -1,0 +1,366 @@
+/* =========================================================================
+   ODONVELL DENTAL — DESIGN TOKENS
+   Layer 1 of the design system.  Creative direction: Luxury Editorial Healthcare.
+   Phase: BUILD 01 (Foundation + Design System) — LOCKED once approved.
+
+   Naming convention
+     --od-{scale}-{step}        raw palette (do not use directly in components)
+     --color-*                  semantic aliases (USE THESE in components)
+   ========================================================================= */
+
+:root {
+  /* ---------------------------------------------------------------------
+     1 · COLOR — Warm neutral foundation
+     Warm ivory, bone, sand, stone, taupe, warm beige, charcoal, muted olive.
+     Deliberately NO medical blue in the dominant palette.
+     --------------------------------------------------------------------- */
+
+  /* Warming ramp (light → deep) */
+  --od-ivory: #f9f6f0;
+  --od-bone: #efeae0;
+  --od-sand: #e4dccd;
+  --od-beige: #dcd2c0;
+  /* Luxury spec divider: a solid warm rule (#E5E0D8), not a translucent
+     wash, so it reads identically over every cream surface. */
+  --od-edge: #e5e0d8;
+  --od-stone: #cdc4b5;
+  --od-taupe: #a8998a;
+  --od-clay: #b8a795;
+  --od-olive: #6c6a56;
+  --od-olive-deep: #565443;
+
+  /* Ink ramp (deep → soft) — warm blacks, never pure #000 */
+  --od-charcoal: #1a1a1a;
+  --od-charcoal-soft: #2b2b2b;
+  --od-charcoal-mute: #3f3f3f;
+  --od-ink-70: #5f594f;
+  --od-ink-55: #7d766a;
+  --od-ink-40: #9a9385;
+
+  /* Accent + rare highlight */
+  --od-brass: #a8814c;
+  --od-brass-soft: #c2a173;
+  --od-shadow-tint: 35 31 26; /* rgb triplet for translucent shadows */
+
+  /* Functional (used only for validation messaging) */
+  --od-danger: #8f3f34;
+  --od-danger-soft: #f2e5e1;
+  --od-success: #4f6144;
+  --od-success-soft: #e9ece2;
+
+  /* ---------------------------------------------------------------------
+     2 · SEMANTIC SURFACES
+     --------------------------------------------------------------------- */
+  --color-bg: var(--od-ivory);
+  --color-bg-veil: var(--od-bone);
+  --color-surface: #fbf9f5;
+  --color-surface-sunken: var(--od-bone);
+  --color-surface-inverse: var(--od-charcoal);
+  --color-surface-accent: var(--od-olive);
+  --color-surface-olive: var(--od-olive-deep);
+
+  /* ---------------------------------------------------------------------
+     3 · SEMANTIC TEXT
+     --------------------------------------------------------------------- */
+  --color-text: #2c2c2c;
+  --color-text-strong: #1a1a1a;
+  --color-text-soft: #43403b;
+  --color-text-muted: var(--od-ink-55);
+  --color-text-faint: var(--od-ink-40);
+  --color-text-inverse: var(--od-ivory);
+  --color-text-inverse-soft: rgba(247, 244, 238, 0.72);
+  --color-text-accent: var(--od-olive-deep);
+  --color-text-brass: var(--od-brass);
+
+  /* ---------------------------------------------------------------------
+     4 · SEMANTIC BORDERS
+     Restrained hairlines rather than heavy dividers.
+     --------------------------------------------------------------------- */
+  --color-line: #e5e0d8;
+  --color-line-soft: #ece7e0;
+  --color-line-strong: #d9d2c7;
+  --color-line-inverse: rgba(247, 244, 238, 0.18);
+  --color-line-accent: rgba(108, 106, 86, 0.4);
+
+  /* ---------------------------------------------------------------------
+     5 · TYPOGRAPHY
+     EDITORIAL (Fraunces)  — display, headings, numeral moments
+     UI (Inter)            — body, navigation, forms, data
+     ARABIC                — applied automatically under [lang="ar"]
+
+     Arabic uses TWO faces, not one. That split is the substance of revision
+     §2: a single technical sans for both display and body is exactly what
+     made the Arabic experience read like a documentation page. Editorial
+     Naskh now carries the headings, a modern sans carries the interface.
+     --------------------------------------------------------------------- */
+  --font-editorial: "Fraunces", "Times New Roman", Georgia, serif;
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Arabic display — editorial Naskh. High stroke contrast and a calligraphic
+     lineage, so it reads as genuinely luxurious at display sizes. Reserved for
+     headings; never used below ~1.2rem, where it would lose legibility. */
+  --font-arabic-display: "Amiri", "Noto Naskh Arabic", "Times New Roman", serif;
+  /* Arabic interface — clean and highly legible at small sizes. */
+  --font-arabic-ui: "Tajawal", "IBM Plex Sans Arabic", "Noto Sans Arabic",
+    "SF Arabic", "Segoe UI", sans-serif;
+  /* Numerals: a light monospaced face for catalogue indices only. */
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Legacy alias retained so older references still resolve. */
+  --font-arabic: var(--font-arabic-ui);
+
+  /* Active stacks — remapped by [lang] in base.css */
+  --font-display: var(--font-editorial);
+  --font-body: var(--font-ui);
+
+  /* Weights */
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Fluid type scale (min @360px → max @1440px) */
+  --text-display-xl: clamp(2.85rem, 8.2vw, 6.5rem);
+  --text-display-lg: clamp(2.4rem, 6vw, 4.4rem);
+  --text-display-md: clamp(2rem, 4.6vw, 3.4rem);
+  --text-display-sm: clamp(1.7rem, 3.4vw, 2.6rem);
+
+  --text-title-lg: clamp(1.4rem, 2.4vw, 1.95rem);
+  --text-title-md: clamp(1.22rem, 1.9vw, 1.55rem);
+  --text-title-sm: clamp(1.06rem, 1.5vw, 1.22rem);
+
+  --text-lede: clamp(1.05rem, 1.5vw, 1.22rem);
+  --text-body-lg: 1.0625rem;
+  --text-body: 1rem;
+  --text-body-sm: 0.9375rem;
+  --text-caption: 0.8125rem;
+  --text-eyebrow: 0.72rem;
+
+  /* Line heights */
+  --lh-display-xl: 0.98;
+  --lh-display: 1.06;
+  --lh-title: 1.2;
+  --lh-lede: 1.6;
+  --lh-body: 1.6;
+  /* Arabic display line-height. Naskh has taller ascenders and deeper
+     descenders than Fraunces, so 1.45 is the band where a two- or
+     three-line Arabic headline sits comfortably instead of colliding. */
+  --lh-display-ar: 1.45;
+
+  /* Letter spacing */
+  --ls-display-xl: -0.038em;
+  --ls-display: -0.026em;
+  --ls-title: -0.016em;
+  --ls-eyebrow: 0.2em;
+  --ls-arabic-eyebrow: 0.06em;
+  --ls-arabic-display: -0.004em;
+
+  /* Measure (comfortable reading widths) */
+  --measure-narrow: 46ch;
+  --measure-base: 62ch;
+  --measure-wide: 74ch;
+
+  /* ---------------------------------------------------------------------
+     6 · SPACE — 4px rooted, editorial-friendly rhythm
+     --------------------------------------------------------------------- */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-3xl: 5.5rem;
+  --space-4xl: 7.5rem;
+  --space-5xl: 10rem;
+
+  /* Fluid section rhythm */
+  --section-y: clamp(4.5rem, 9vw, 8.5rem);
+  --section-y-tight: clamp(3rem, 6vw, 5.25rem);
+  --gutter: clamp(1.35rem, 5vw, 3.5rem);
+
+  /* ---------------------------------------------------------------------
+     7 · LAYOUT
+     --------------------------------------------------------------------- */
+  --container-max: 80rem; /* 1280 */
+  --container-narrow: 56rem;
+  --container-wide: 90rem;
+  --header-h: 4.75rem;
+  --measure-grid-gap: clamp(1rem, 2.4vw, 2rem);
+
+  /* Floating WhatsApp affordance — BUILD 01 revision §2.
+     The dock's own offset and the clearance the footer reserves for it are
+     both derived from these values, so the button and the space kept for it
+     can never drift apart. That drift was the failure mode: the dock was
+     positioned from one hand-written value while the footer reserved space
+     from another, and the button ended up on top of the footer links.
+     --dock-reserve deliberately exceeds the 80px the review asked for
+     (3rem + 2 × 1.5rem + 0.75rem = 6.75rem ≈ 108px). */
+  --dock-offset: 1.5rem;  /* 24px clear of the viewport edge */
+  --dock-hit: 3rem;       /* the icon-only circle is the tallest variant */
+  --dock-reserve: calc(var(--dock-hit) + (var(--dock-offset) * 2) + var(--space-xs));
+
+  /* ---------------------------------------------------------------------
+     8 · RADII — restrained. ODONVELL is architectural, not bubbly.
+     --------------------------------------------------------------------- */
+  --radius-2xs: 2px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* ---------------------------------------------------------------------
+     9 · ELEVATION — hairlines + whisper-soft shadows only.
+     No glassmorphism, no heavy drop shadows.
+     --------------------------------------------------------------------- */
+  --shadow-none: none;
+  --shadow-hair: 0 1px 0 rgba(var(--od-shadow-tint) / 0.06);
+  --shadow-xs: 0 1px 2px rgba(var(--od-shadow-tint) / 0.05);
+  --shadow-sm: 0 8px 24px -18px rgba(var(--od-shadow-tint) / 0.28);
+  --shadow-md: 0 18px 44px -30px rgba(var(--od-shadow-tint) / 0.34);
+  --shadow-lg: 0 34px 80px -52px rgba(var(--od-shadow-tint) / 0.42);
+
+  /* ---------------------------------------------------------------------
+     10 · MOTION — subtle, fast, purposeful
+     --------------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-inout: cubic-bezier(0.5, 0.08, 0.2, 1);
+  --ease-editorial: cubic-bezier(0.16, 0.84, 0.28, 1);
+
+  --dur-instant: 90ms;
+  --dur-fast: 180ms;
+  --dur-base: 300ms;
+  --dur-slow: 520ms;
+  --dur-reveal: 760ms;
+
+  --shift-hover: 2px; /* the only transform distance we allow on hover */
+  --reveal-distance: 18px;
+
+  /* ---------------------------------------------------------------------
+     11 · Z-INDEX
+     --------------------------------------------------------------------- */
+  --z-base: 1;
+  --z-media: 5;
+  --z-sticky: 40;
+  --z-header: 60;
+  --z-drawer: 70;
+  --z-overlay: 80;
+  --z-skip-link: 90;
+
+  /* ---------------------------------------------------------------------
+     12 · FOCUS RING (single source of truth for keyboard affordance)
+     --------------------------------------------------------------------- */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --focus-color: var(--od-charcoal);
+  --focus-color-inverse: var(--od-ivory);
+}
+
+/* -------------------------------------------------------------------------
+   LANGUAGE-AWARE TOKEN REMAPPING
+   Arabic swaps the editorial display face for editorial Arabic Naskh, keeps
+   a modern sans for the interface, relaxes negative tracking (Arabic does not
+   tolerate tight tracking) and lifts line-height for diacritic clearance.
+   Structural, not cosmetic.
+   ------------------------------------------------------------------------- */
+:root[lang="ar"],
+[lang="ar"] {
+  /* Revision §2 — display and interface diverge in Arabic. */
+  --font-display: var(--font-arabic-display);
+  --font-body: var(--font-arabic-ui);
+
+  /* Display leading: Naskh carries stacked marks above and below the baseline,
+     so it needs materially more room than the Latin display face. */
+  --lh-display-xl: 1.26;
+  --lh-display: 1.34;
+  --lh-title: 1.5;
+  --lh-body: 1.9;
+
+  /* Arabic never takes negative tracking. Headings get a whisper of positive
+     spacing so large Naskh does not read as cramped. */
+  --ls-display-xl: 0;
+  --ls-display: 0;
+  --ls-title: 0.004em;
+  --ls-eyebrow: var(--ls-arabic-eyebrow);
+
+  /* Arabic words are shorter per unit of meaning, so the comfortable measure
+     is narrower than the Latin equivalent. */
+  --measure-base: 56ch;
+  --measure-narrow: 42ch;
+
+  /* Optical size compensation.
+     Naskh sets a noticeably smaller x-height on the em than Fraunces, so an
+     identical font-size would render Arabic headings visibly smaller and
+     weaker than the Latin equivalent. Display steps are scaled up so the
+     editorial presence matches across both locales. Body sizes are left
+     alone — IBM Plex Sans Arabic already matches Inter optically. */
+  --text-display-xl: clamp(3rem, 8.6vw, 6.9rem);
+  --text-display-lg: clamp(2.55rem, 6.3vw, 4.65rem);
+  --text-display-md: clamp(2.1rem, 4.85vw, 3.6rem);
+  --text-display-sm: clamp(1.8rem, 3.6vw, 2.75rem);
+  --text-title-lg: clamp(1.5rem, 2.5vw, 2.1rem);
+  --text-title-md: clamp(1.28rem, 2vw, 1.65rem);
+}
+
+/* Denser, flatter presentation for environments without rich colour support */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: rgba(35, 33, 30, 0.5);
+    --color-line-soft: rgba(35, 33, 30, 0.35);
+    --color-text-soft: #4a453d;
+    --color-text-muted: #59534a;
+    --color-text-faint: #6a6459;
+  }
+}
+
+/* =========================================================================
+   SEMANTIC CONTRACT — BUILD 01 §04
+   The directive requires an explicit semantic token for each of: background,
+   surface, elevated surface, primary/secondary/muted text, border, accent,
+   primary CTA, hover, focus, success and error. Each resolves onto the
+   existing palette, so no new colours enter the system and the restrained
+   warm neutral palette holds.
+   ========================================================================= */
+:root {
+  /* Elevated surface — one step brighter than --color-surface, used for
+     raised panels and hover states. Elevation here is tonal, not shadow. */
+  --color-surface-elevated: #ffffff;
+  --color-surface-hover: rgba(35, 33, 30, 0.035);
+  --color-surface-pressed: rgba(35, 33, 30, 0.07);
+
+  /* Primary CTA ("Book a Consultation") — the single most important action */
+  --color-cta-bg: var(--od-charcoal);
+  --color-cta-bg-hover: var(--od-charcoal-soft);
+  --color-cta-fg: var(--od-ivory);
+  --color-cta-ghost-border: var(--color-line-strong);
+
+  /* Interactive states */
+  --color-hover-text: var(--od-olive-deep);
+
+  /* Focus — aliases so both vocabulary sets resolve identically */
+  --color-focus: var(--color-text);
+  --color-focus-inverse: var(--od-ivory);
+
+  /* Borders */
+  --color-border: var(--color-line);
+  --color-border-soft: var(--color-line-soft);
+  --color-border-strong: var(--color-line-strong);
+  /* Subtlest divider available on a dark surface — used by the mobile drawer,
+     where the spec calls for dividers that separate without drawing a grid. */
+  --color-line-inverse-soft: rgba(255, 255, 255, 0.08);
+  --color-border-success: var(--od-success);
+  --color-border-error: var(--od-danger);
+
+  /* Accent */
+  --color-accent: var(--od-olive);
+  --color-accent-strong: var(--od-olive-deep);
+  --color-accent-quiet: rgba(108, 106, 86, 0.14);
+
+  /* Feedback */
+  --color-success: var(--od-success);
+  --color-success-surface: var(--od-success-soft);
+  --color-error: var(--od-danger);
+  --color-error-surface: var(--od-danger-soft);
+}

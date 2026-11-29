@@ -1,0 +1,859 @@
+/* =========================================================================
+   ODONVELL DENTAL — SITE SHELL
+   Layer 4.  Header · Navigation · Mobile drawer · Language switch · Footer ·
+             WhatsApp affordance.
+   Phase: BUILD 01 (Foundation + Design System) — LOCKED once approved.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1 · SHELL WRAPPER
+   ------------------------------------------------------------------------- */
+.site-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.site-main {
+  flex: 1 1 auto;
+  display: block;
+}
+
+.site-main:focus { outline: none; }
+
+/* -------------------------------------------------------------------------
+   2 · HEADER
+   Transparent over the hero, then a translucent blurred bar on scroll.
+   ------------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  background-color: transparent;
+  border-block-end: var(--hairline) solid transparent;
+  /* Revision §2 — the blur is declared at 0px here rather than being left to
+     default to `none`. `none` is not an interpolatable value for
+     backdrop-filter, so the property used to jump from "no filter" straight
+     to "blurred" in a single frame and the bar appeared to pop into place.
+     A real 0px → 8px range lets the blur ease in together with the
+     background colour, which is what makes the light/dark hand-off read as
+     seamless instead of as an abrupt colour break. */
+  backdrop-filter: blur(0px) saturate(100%);
+  -webkit-backdrop-filter: blur(0px) saturate(100%);
+  transition: background-color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              backdrop-filter var(--dur-base) var(--ease-out),
+              -webkit-backdrop-filter var(--dur-base) var(--ease-out);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-block-size: var(--header-h);
+}
+
+/* Scrolled / solid state — toggled by site.js.
+   Revision §1: the bar is no longer an opaque ivory slab. It takes the page
+   background at reduced opacity with a restrained blur, so content scrolls
+   beneath it and the chrome reads as continuous with the page rather than as
+   a separate beige band. The blur is held at 8px per the review — present
+   enough to soften content passing underneath, short of glassmorphism. The
+   opacity carries the legibility, so the blur can stay this light. */
+.site-header.is-scrolled,
+.site-header[data-variant="solid"] {
+  background-color: color-mix(in srgb, var(--od-ivory) 78%, transparent);
+  border-block-end-color: var(--color-line);
+  backdrop-filter: blur(8px) saturate(115%);
+  -webkit-backdrop-filter: blur(8px) saturate(115%);
+}
+
+/* Drawer-open state: the bar turns dark so it merges with the charcoal panel
+   and stays legible above it. Text colours invert in the block below. */
+.site-header.is-drawer-open {
+  background-color: var(--od-charcoal);
+  border-block-end-color: transparent;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+}
+
+/* Inverted chrome while the dark drawer is open */
+.site-header.is-drawer-open .brand__word { color: var(--od-ivory); }
+.site-header.is-drawer-open .brand__mark { color: var(--od-ivory); }
+.site-header.is-drawer-open .brand__sub { color: var(--color-text-inverse-soft); }
+.site-header.is-drawer-open .nav-trigger { color: var(--od-ivory); }
+.site-header.is-drawer-open .lang-switch { border-color: var(--color-line-inverse); }
+.site-header.is-drawer-open .lang-switch__option { color: var(--color-text-inverse-soft); }
+.site-header.is-drawer-open .lang-switch__option:hover { color: var(--od-ivory); }
+.site-header.is-drawer-open .lang-switch__option[aria-current="page"] {
+  background-color: var(--od-ivory);
+  color: var(--od-charcoal);
+}
+.site-header.is-drawer-open .lang-switch__divider { background-color: var(--color-line-inverse); }
+
+/* --- Wordmark ------------------------------------------------------------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: inherit;
+  text-decoration: none;
+  flex: none;
+  padding-block: 0.35rem;
+}
+
+.brand__mark {
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  flex: none;
+  color: var(--od-charcoal);
+}
+
+.brand__word {
+  font-family: var(--font-editorial);
+  font-size: 1.24rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+}
+
+/* BUILD 02 fix pass §9 — no Arabic face override for the wordmark.
+   The mark is the same Latin string ("ODONVELL") in both locales, so it must
+   render in the same face, weight and tracking in the Arabic header as in the
+   English one. The BUILD 01 rule that swapped it to the Arabic UI face (IBM
+   Plex Sans Arabic, weight 500, tighter tracking) made one approved logo read
+   as two different lockups. Removed — not redesigned: the editorial treatment
+   above is now shared by both headers. */
+
+.brand__sub {
+  display: block;
+  font-family: var(--font-body);
+  /* BUILD 10 refinement §9 — raised from 0.53rem, which was below a
+     comfortable reading floor for a descriptor that carries real brand meaning.
+     0.7rem keeps the niche wordmark-to-descriptor contrast while staying
+     legible, and does not change the header height (the descriptor sits inside
+     the existing flex column, and is hidden entirely on mobile). */
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-block-start: 0.3rem;
+}
+
+.brand__text { display: flex; flex-direction: column; }
+
+/* --- Primary navigation --------------------------------------------------- */
+.site-nav { display: none; }
+
+@media (min-width: 68rem) {
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.1vw, 1.9rem);
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+.site-nav__link {
+  position: relative;
+  font-size: var(--text-body-sm);
+  font-weight: var(--fw-regular);
+  color: var(--color-text-soft);
+  text-decoration: none;
+  padding-block: 0.5rem;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.site-nav__link::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0.2rem;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: var(--hairline);
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-editorial);
+}
+
+[dir="rtl"] .site-nav__link::after { transform-origin: right center; }
+
+.site-nav__link:hover { color: var(--color-text-strong); }
+.site-nav__link:hover::after { transform: scaleX(1); }
+
+.site-nav__link[aria-current="page"] { color: var(--color-text-strong); }
+.site-nav__link[aria-current="page"]::after { transform: scaleX(1); background-color: var(--od-olive); }
+
+/* --- Header actions ------------------------------------------------------- */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: none;
+}
+
+.site-header__cta { display: none; }
+
+@media (min-width: 46rem) {
+  .site-header__cta { display: inline-flex; }
+}
+
+/* --- Language switch -----------------------------------------------------
+   Revision §1: softened from a hard hairline box to a 6px-radius pill that
+   sits quietly in the chrome. Smaller than a 44px target on its own, so the
+   two options are given real padding instead of hairline padding, keeping the
+   touch target honest while the visual weight drops. */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem;
+  border: var(--hairline) solid var(--color-line-soft);
+  border-radius: var(--radius-sm);
+}
+
+.lang-switch__option {
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.38rem 0.62rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out);
+}
+
+.lang-switch__option:hover { color: var(--color-text); }
+
+/* The current language. The logic in header.tsx emits `aria-current="page"`
+   because these are links to the current page — the same token the site nav
+   and the drawer use, so one value carries one meaning site-wide. */
+.lang-switch__option[aria-current="page"] {
+  background-color: var(--od-charcoal);
+  color: var(--od-ivory);
+}
+
+.lang-switch__divider {
+  inline-size: var(--hairline);
+  block-size: 0.9rem;
+  background-color: var(--color-line);
+}
+
+/* --- Mobile menu trigger --------------------------------------------------
+   Revision §1: frameless. The hit area stays a full 44px (the accessibility
+   floor is not negotiable for visual tidiness) but the border box is gone, so
+   the trigger reads as three hairlines rather than a button. */
+.nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  transition: color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+}
+
+.nav-trigger:hover { color: var(--od-olive-deep); }
+
+@media (min-width: 68rem) {
+  .nav-trigger { display: none; }
+}
+
+.nav-trigger__bars {
+  position: relative;
+  inline-size: 1.05rem;
+  block-size: 0.6rem;
+}
+
+.nav-trigger__bars span {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--hairline);
+  background-color: currentColor;
+  transition: transform var(--dur-base) var(--ease-out),
+              opacity var(--dur-fast) var(--ease-out);
+}
+
+.nav-trigger__bars span:nth-child(1) { inset-block-start: 0; }
+.nav-trigger__bars span:nth-child(2) { inset-block-start: 50%; }
+.nav-trigger__bars span:nth-child(3) { inset-block-end: 0; }
+
+.nav-trigger[aria-expanded="true"] .nav-trigger__bars span:nth-child(1) {
+  transform: translateY(calc(50% - 1px)) rotate(45deg);
+}
+.nav-trigger[aria-expanded="true"] .nav-trigger__bars span:nth-child(2) { opacity: 0; }
+.nav-trigger[aria-expanded="true"] .nav-trigger__bars span:nth-child(3) {
+  transform: translateY(calc(-50% + 1px)) rotate(-45deg);
+}
+
+/* -------------------------------------------------------------------------
+   3 · MOBILE DRAWER
+   Full-height panel, editorial type, large touch targets.
+
+   Revision §4: the panel is CHARCOAL, not ivory. It closes the page the same
+   way the footer does, the system the spec asks for is expressed in
+   white-on-dark values (rgba(255,255,255,0.08) dividers, muted grey
+   numbering), and a dark panel makes the drawer read as a distinct place
+   rather than as a stretched version of the page.
+   ------------------------------------------------------------------------- */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: none;
+}
+
+.drawer[data-open="true"] { display: block; }
+
+.drawer__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(35, 33, 30, 0.55);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.drawer[data-open="true"] .drawer__scrim { opacity: 1; }
+
+.drawer__panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(24rem, 92vw);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--od-charcoal);
+  color: var(--color-text-inverse);
+  border-inline-start: var(--hairline) solid var(--color-line-inverse);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(100%);
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+[dir="rtl"] .drawer__panel { transform: translateX(-100%); }
+
+.drawer[data-open="true"] .drawer__panel { transform: translateX(0); }
+
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--gutter);
+  border-block-end: var(--hairline) solid var(--color-line-inverse-soft);
+  position: sticky;
+  inset-block-start: 0;
+  background-color: var(--od-charcoal);
+  z-index: 1;
+}
+
+/* The head carries a ruled eyebrow; on charcoal the rule and text must read
+   light. NOTE: the rule is ::before — `.eyebrow--ruled::before` in
+   components.css — not ::after. */
+.drawer__head .eyebrow { color: var(--color-text-inverse-soft); }
+.drawer__head .eyebrow--ruled::before { background-color: var(--color-line-inverse); }
+
+/* Revision §4: the close control is FRAMELESS — no border, no box, no fill.
+   The hit area is still a full 2.75rem (44px), because removing a border for
+   looks must never shrink the target. */
+.drawer__close {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  /* Pull the icon back toward the panel edge: the 44px hit area is larger than
+     the glyph, so without this the cross looks inset against the header rule. */
+  margin-inline-end: calc(var(--space-2xs) * -1);
+  display: grid;
+  place-content: center;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-inverse);
+  /* Slightly recessive at rest so the cross reads as a quiet affordance, then
+     full strength on hover and focus. */
+  opacity: 0.82;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out),
+              opacity var(--dur-fast) var(--ease-out);
+}
+
+.drawer__close:hover,
+.drawer__close:focus-visible {
+  color: #fff;
+  opacity: 1;
+}
+
+.drawer__body {
+  padding: var(--space-lg) var(--gutter) var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  flex: 1 1 auto;
+}
+
+.drawer__nav {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+}
+
+/* Revision §4: dividers between items drop to rgba(255,255,255,0.08) — enough
+   to separate one destination from the next, far too faint to compose a grid.
+   The numbering keeps its muted grey and is aligned to the baseline of the
+   Arabic label rather than centred, so the pair reads as an index. */
+.drawer__nav li { border-block-end: var(--hairline) solid var(--color-line-inverse-soft); }
+.drawer__nav li:first-child { border-block-start: var(--hairline) solid var(--color-line-inverse-soft); }
+
+.drawer__nav a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: 0.95rem;
+  font-family: var(--font-display);
+  font-size: var(--text-title-md);
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  min-block-size: 3rem;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.drawer__nav a:hover,
+.drawer__nav a[aria-current="page"] { color: #fff; }
+
+.drawer__nav-index {
+  font-family: var(--font-body);
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.14em;
+  /* Muted grey — deliberately recessive against the label. */
+  color: rgba(247, 244, 238, 0.38);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* The label must be allowed to wrap onto two lines rather than being pushed
+   off-axis by the number; Arabic labels are the long case. */
+.drawer__nav a > span:first-child { min-width: 0; }
+
+.drawer__actions { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.drawer__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-line-inverse-soft);
+  font-size: var(--text-caption);
+  color: var(--color-text-inverse-soft);
+  line-height: 1.7;
+}
+
+/* The fictional-practice note sits on charcoal inside the drawer. */
+.drawer__foot .demo-note { color: rgba(247, 244, 238, 0.55); }
+
+/* The language switch is repeated in the drawer, so it must invert too. */
+.drawer__body .lang-switch { border-color: var(--color-line-inverse); align-self: flex-start; }
+.drawer__body .lang-switch__option { color: var(--color-text-inverse-soft); }
+.drawer__body .lang-switch__option:hover { color: var(--od-ivory); }
+.drawer__body .lang-switch__option[aria-current="page"] {
+  background-color: var(--od-ivory);
+  color: var(--od-charcoal);
+}
+.drawer__body .lang-switch__divider { background-color: var(--color-line-inverse); }
+
+/* Scroll lock while the drawer is open */
+html.is-locked,
+body.is-locked { overflow: hidden; }
+
+/* -------------------------------------------------------------------------
+   4 · WHATSAPP FLOATING AFFORDANCE
+   The secondary CTA must always be reachable, on both platforms.
+   ------------------------------------------------------------------------- */
+.contact-dock {
+  position: fixed;
+  /* Revision §2 — the dock must never sit on top of footer text, the legal
+     row, or the back-to-top control.
+
+     Both numbers now come from shared tokens: `--dock-offset` positions the
+     button, and the footer reserves `--dock-reserve` derived from that same
+     value. This is the actual fix. Previously the dock sat at a hand-written
+     `24px` while the footer reserved its own space from an unrelated token,
+     so the two could disagree — which is precisely how the button ended up
+     covering footer links on mobile.
+
+     `--z-sticky` (40) sits below `--z-header` (60), so the dock can never
+     float over the sticky header either. */
+  inset-block-end: max(var(--dock-offset), env(safe-area-inset-bottom, 0px));
+  inset-inline-start: var(--dock-offset);
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.05rem;
+  background-color: var(--od-ivory);
+  color: var(--color-text);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+
+.contact-dock:hover {
+  transform: translate3d(0, calc(var(--shift-hover) * -1), 0);
+  background-color: var(--od-olive);
+  border-color: var(--od-olive);
+  color: var(--od-ivory);
+}
+
+.contact-dock__icon { inline-size: 1.05rem; block-size: 1.05rem; }
+
+/* BUILD 02 fix pass §1 — the dock is desktop-only.
+
+   As a fixed overlay the button sat on top of the page: on narrow viewports it
+   covered body copy, CTAs, the clinician and result rows, the FAQ, the location
+   facts and the footer's legal row, at every scroll position. The affordance is
+   a convenience, not a route — the same destination is one tap away in the
+   header drawer, in the footer, and in every in-page CTA — so removing it here
+   costs the visitor nothing and removes the overlap entirely.
+
+   67.99rem is the project's existing mobile regime, the same breakpoint that
+   already governs the mobile header, the nav trigger and the drawer, so
+   "mobile" means one thing in this codebase. Above it the dock is unchanged. */
+@media (max-width: 67.99rem) {
+  .contact-dock { display: none; }
+
+  /* BUILD 02 fix pass §1 + §6 — the space the footer reserved for the dock.
+
+     The bottom padding exists only to stop footer rows sitting underneath the
+     floating button. Where the button is hidden that reservation becomes a
+     standing 120px of empty charcoal at the end of every page — exactly the
+     kind of mobile-only gap this pass was asked to reduce. It now falls to the
+     ordinary editorial close (--space-3xl, 88px) while still honouring
+     safe-area-inset on devices with a home indicator. Desktop keeps the full
+     dock clearance above this breakpoint, since the dock is still there. */
+  .site-footer {
+    padding-block-end: calc(
+      var(--space-3xl) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+
+/* -------------------------------------------------------------------------
+   5 · FOOTER
+   Charcoal editorial close. Dense but calm; never a link dump.
+   ------------------------------------------------------------------------- */
+.site-footer {
+  background-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  padding-block-start: var(--section-y);
+  /* Revision §2 — clearance for the floating WhatsApp affordance.
+     The dock is fixed to the bottom of the viewport, so the final rows of the
+     footer were scrolling underneath it and becoming unreadable. The bottom
+     padding now reserves a strip taller than the dock plus its offset, so
+     nothing in the footer can ever sit beneath the button. `safe-area-inset`
+     extends the same guarantee onto devices with a home indicator. */
+  /* The footer always clears the dock: `max()` keeps the current 7.5rem
+     (120px) in every case while guaranteeing the reserved strip can never
+     fall below `--dock-reserve` (≈108px, derived from the dock's own size
+     plus its offset). Both exceed the 80px the review asked for, so the
+     rendered spacing is unchanged — the two values simply can no longer
+     drift apart. */
+  padding-block-end: calc(
+    max(var(--space-4xl), var(--dock-reserve)) + env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.site-footer a { color: var(--color-text-inverse-soft); text-decoration: none; }
+.site-footer a:hover { color: var(--od-ivory); text-decoration: underline; }
+
+.site-footer__top {
+  display: grid;
+  gap: var(--space-2xl);
+  padding-block-end: var(--space-2xl);
+}
+
+/* Revision §3 — mobile column rhythm.
+   On a phone the four footer groups previously stacked with identical gaps,
+   which made the brand block and the three link columns read as one undivided
+   run of text. Each column now opens with its own rule, so the eye can find
+   the start of "Explore", "Care" and "Clinic" without extra chrome. */
+@media (max-width: 55.99rem) {
+  .site-footer__top { gap: var(--space-xl); }
+
+  .footer-col {
+    padding-block-start: var(--space-md);
+    border-block-start: var(--hairline) solid var(--color-line-inverse-soft);
+  }
+
+  .site-footer__brand { max-width: none; }
+
+  /* The social row belongs to the last column, so it needs a little more air
+     above it than a plain list row. */
+  .footer-col .social-row { margin-block-start: var(--space-sm); }
+}
+
+@media (min-width: 56rem) {
+  .site-footer__top { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 0.9fr)); gap: var(--space-xl); }
+}
+
+.site-footer__brand { display: flex; flex-direction: column; gap: var(--space-md); max-width: 26rem; }
+
+.site-footer .brand__word { color: var(--od-ivory); }
+.site-footer .brand__sub { color: var(--color-text-inverse-soft); }
+.site-footer .brand__mark { color: var(--od-ivory); }
+
+.site-footer__statement {
+  font-size: var(--text-body-sm);
+  line-height: 1.75;
+  color: var(--color-text-inverse-soft);
+}
+
+.site-footer__statement em {
+  font-family: var(--font-display);
+  font-style: normal;
+  color: var(--od-ivory);
+}
+
+.footer-col { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.footer-col__title {
+  font-family: var(--font-body);
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-inverse-soft);
+  font-weight: var(--fw-medium);
+}
+
+.footer-col__list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  /* Revision §3 — 12px between rows (--space-xs). The previous 0.55rem
+     (~8.8px) made the links read as one solid block on a phone; 12px gives
+     each row its own line and widens the vertical gap between adjacent tap
+     targets for cleaner mobile readability. */
+  gap: var(--space-xs);
+  font-size: var(--text-body-sm);
+}
+
+.site-footer__rule {
+  border: 0;
+  block-size: var(--hairline);
+  background-color: var(--color-line-inverse);
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  justify-content: space-between;
+  align-items: center;
+  padding-block-start: var(--space-lg);
+  font-size: var(--text-caption);
+  color: var(--color-text-inverse-soft);
+}
+
+.site-footer__legal { display: flex; flex-wrap: wrap; gap: var(--space-md); list-style: none; padding: 0; }
+
+.site-footer__disclosure {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: var(--space-sm) var(--space-md);
+  margin-block-start: var(--space-lg);
+  border: var(--hairline) solid var(--color-line-inverse-soft);
+  border-radius: var(--radius-xs);
+  /* Revision §3 — compliance text, not a headline.
+     Sized down to 0.85rem and stepped back in weight and colour so it reads
+     as secondary information. It must remain present and legible (the
+     fictional-practice disclosure is a compliance obligation), so it is
+     quietened rather than hidden. */
+  font-size: 0.85rem;
+  font-weight: var(--fw-regular);
+  line-height: 1.65;
+  color: rgba(247, 244, 238, 0.62);
+}
+
+.site-footer__disclosure strong {
+  color: rgba(247, 244, 238, 0.86);
+  font-weight: var(--fw-medium);
+}
+
+.site-footer__disclosure .demo-note__dot { opacity: 0.55; }
+
+.site-footer__disclosure strong { color: var(--od-ivory); font-weight: var(--fw-medium); }
+
+/* Concept attribution (BUILD 10 refinement). Quieter than the disclosure box —
+   it is a credit, not a compliance note — but kept readable rather than buried,
+   and allowed to wrap on narrow screens without crowding the legal row. */
+.site-footer__attribution {
+  margin-block-start: var(--space-lg);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-line-inverse-soft);
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+  color: rgba(247, 244, 238, 0.72);
+  max-inline-size: var(--measure-base);
+}
+
+/* -------------------------------------------------------------------------
+   6 · BACK TO TOP
+   ------------------------------------------------------------------------- */
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Touch target. The control is frameless — a caption-size label and a 15px
+     arrow, with no box — so it rendered roughly 22px tall, under the 44px
+     accessibility floor that every other frameless control on this site
+     already honours (.nav-trigger, .drawer__close and .social-link are all
+     2.75rem). The minimum applies to the hit area only: the glyph stays 15px,
+     the label stays --text-caption, and no border or padding is added, so the
+     control reads exactly as it did — only the clickable box grows. Because
+     the row is `align-items: center`, the label and arrow stay optically
+     centred in the taller box rather than dropping to its baseline. */
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: none;
+  border: 0;
+  color: var(--color-text-inverse-soft);
+  cursor: pointer;
+}
+
+.to-top:hover { color: var(--od-ivory); }
+
+/* The control is frameless, so the focus ring is the only thing that marks it
+   as interactive for a keyboard user. It is stated explicitly here — rather
+   than left to the global `:focus-visible` rule in base.css — because the
+   larger hit area now draws a ring around a box that is invisible by design.
+   Every value is a shared token, so the ring matches the rest of the site and
+   is untouched by the footer's dark surface: --focus-color-inverse is the
+   ivory outline `.on-dark` would have supplied anyway. */
+.to-top:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color-inverse);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-2xs);
+  color: var(--od-ivory);
+}
+
+/* -------------------------------------------------------------------------
+   7 · HEADER CONTRAST SAFETY
+   Content pages carry an ivory utility bar, so the transparent header is
+   only used where a hero explicitly provides a light backdrop.
+   ------------------------------------------------------------------------- */
+.site-header[data-overlay="true"] { background-color: transparent; }
+
+/* -------------------------------------------------------------------------
+   MOBILE HEADER — BUILD 01 revision §1
+   The previous mobile rule forced an OPAQUE ivory slab (96%), which defeated
+   the blur entirely and produced exactly the beige band the review flagged.
+   Below 68rem the bar now uses the same translucent + blurred treatment as
+   desktop, with a slightly firmer opacity because mobile content scrolls
+   closer to the chrome and needs a touch more separation.
+   ------------------------------------------------------------------------- */
+@media (max-width: 67.99rem) {
+  .site-header.is-scrolled,
+  .site-header[data-variant="solid"] {
+    background-color: color-mix(in srgb, var(--od-ivory) 84%, transparent);
+    border-block-end-color: var(--color-line);
+    backdrop-filter: blur(8px) saturate(115%);
+    -webkit-backdrop-filter: blur(8px) saturate(115%);
+  }
+
+  /* Tighter horizontal rhythm on the narrow bar — the brand, the language
+     switch and the menu trigger must read as one composed unit, not three
+     boxes competing for the same row. */
+  .site-header__inner { gap: var(--space-2xs); }
+  .site-header__actions { gap: 0.4rem; }
+  .brand { gap: 0.55rem; }
+  .brand__word { font-size: 1.08rem; }
+  .brand__sub { display: none; }
+}
+
+/* =========================================================================
+   SOCIAL LINKS — BUILD 01 §13
+   Glyphs sit on the same 24px grid and 1.5px stroke as the functional icon
+   set, so social links never read as an imported family. Hairline squares
+   rather than brand-coloured circles: ODONVELL does not adopt each platform's
+   colour, which would shatter the restrained palette.
+   ========================================================================= */
+.social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  list-style: none;
+  padding: 0;
+  margin-block-start: var(--space-2xs);
+}
+
+.social-link {
+  display: grid;
+  place-content: center;
+  /* 44px minimum touch target, per the accessibility floor in §19 */
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: var(--hairline) solid var(--color-line-inverse);
+  border-radius: var(--radius-2xs);
+  color: var(--color-text-inverse-soft);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out);
+}
+
+.social-link:hover {
+  color: var(--od-charcoal);
+  background-color: var(--od-ivory);
+  border-color: var(--od-ivory);
+}
+
+.site-footer .social-link:hover { text-decoration: none; }
+
+/* =========================================================================
+   FOOTER LEGAL ROW — BUILD 01 §13
+   Policy links sit in the quiet bottom band, never promoted into the main
+   footer columns. They are required, not marketing.
+   ========================================================================= */
+.site-footer__legal a {
+  font-size: var(--text-caption);
+  white-space: nowrap;
+}
+
+/* =========================================================================
+   TABLET / DESKTOP FOOTER COMPOSITION — §18
+   Four columns on desktop; two on tablet; a single calm stack on mobile.
+   ========================================================================= */
+@media (min-width: 40rem) and (max-width: 55.99rem) {
+  .site-footer__top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The brand block spans the full width so its statement keeps its measure */
+  .site-footer__brand { grid-column: 1 / -1; }
+}

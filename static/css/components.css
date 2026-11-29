@@ -1,0 +1,1180 @@
+/* =========================================================================
+   ODONVELL DENTAL — DESIGN SYSTEM COMPONENTS
+   Layer 3.  Buttons · Badges · Cards · Media · Forms · Accordion · Tabs ·
+             Steps · Breadcrumbs · CTA · Treatment · Doctor · Result.
+   Phase: BUILD 01 (Foundation + Design System) — LOCKED once approved.
+
+   Every component uses logical properties, so RTL requires zero overrides.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1 · LAYOUT PRIMITIVES
+   ------------------------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container--narrow { max-width: var(--container-narrow); }
+.container--wide   { max-width: var(--container-wide); }
+
+.section {
+  padding-block: var(--section-y);
+  position: relative;
+}
+
+.section--tight   { padding-block: var(--section-y-tight); }
+.section--veil    { background-color: var(--color-bg-veil); }
+.section--sunken  { background-color: var(--color-surface-sunken); }
+.section--inverse {
+  background-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.section--inverse :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-text-inverse);
+}
+
+.section--inverse .section-head__lede { color: var(--color-text-inverse-soft); }
+
+/* Editorial rhythm: hairline rule at the top of a section */
+.section--ruled {
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+}
+
+/* -------------------------------------------------------------------------
+   2 · SECTION HEAD — the recurring editorial intro pattern
+   ------------------------------------------------------------------------- */
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-width: var(--measure-wide);
+  margin-block-end: var(--space-xl);
+}
+
+.section-head--center {
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+}
+
+.section-head__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.section-head__lede {
+  font-size: var(--text-lede);
+  line-height: var(--lh-lede);
+  color: var(--color-text-soft);
+  max-width: var(--measure-base);
+}
+
+.section-head__index {
+  font-family: var(--font-editorial);
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   3 · EYEBROW / LABEL — small caps micro-typography
+   ------------------------------------------------------------------------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-family: var(--font-body);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.section--inverse .eyebrow { color: var(--color-text-inverse-soft); }
+
+.eyebrow--accent { color: var(--color-text-accent); }
+
+/* A short leading rule that sits before an eyebrow */
+.eyebrow--ruled::before {
+  content: "";
+  inline-size: 1.75rem;
+  block-size: var(--hairline);
+  background-color: var(--color-line-strong);
+  flex: none;
+}
+
+.section--inverse .eyebrow--ruled::before { background-color: var(--color-line-inverse); }
+
+/* -------------------------------------------------------------------------
+   4 · RULE / DIVIDER
+   ------------------------------------------------------------------------- */
+.rule {
+  border: 0;
+  block-size: var(--hairline);
+  background-color: var(--color-line);
+  inline-size: 100%;
+}
+
+.rule--soft { background-color: var(--color-line-soft); }
+.rule--strong { background-color: var(--color-line-strong); }
+.rule--short { inline-size: 3rem; }
+
+/* -------------------------------------------------------------------------
+   5 · BUTTONS
+   Restraint is the rule: squared-ish corners, one hover shift, no glow.
+   ------------------------------------------------------------------------- */
+.btn {
+  --btn-bg: var(--color-surface-inverse);
+  --btn-fg: var(--color-text-inverse);
+  --btn-border: transparent;
+  --btn-pad-y: 0.9rem;
+  --btn-pad-x: 1.65rem;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  min-block-size: 2.9rem;
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  border: var(--hairline) solid var(--btn-border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+  overflow: hidden;
+  transition: background-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover { transform: translate3d(0, calc(var(--shift-hover) * -1), 0); }
+.btn:active { transform: translate3d(0, 0, 0); }
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn__icon {
+  inline-size: 1.05em;
+  block-size: 1.05em;
+  flex: none;
+}
+
+/* =========================================================================
+   ACTION ARROW DIRECTION — BUILD 02 fix pass §3
+
+   A directional affordance points the way its audience reads forward: right
+   in Latin, left in Arabic.
+
+   BUILD 01 took the opposite view and deliberately left the glyph pointing
+   right in Arabic. That is the decision this pass reverses: an Arabic reader's
+   eye travels right-to-left, so "next" reads to the left, and a right-pointing
+   arrow at the end of an Arabic CTA points back into the label.
+
+   The glyph is authored pointing right, so under [dir="rtl"] it is mirrored.
+
+   No `order` change is needed: flex children already lay out right-to-left in
+   an RTL row, so the icon naturally occupies the inline-end side — which in
+   Arabic is the LEFT. Mirroring the glyph is therefore the whole fix.
+
+   Net result in Arabic:  ← [ label ]
+   ========================================================================= */
+.btn__icon--forward,
+.arrow-link__icon {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+/* RTL: mirror the glyph so forward travel reads left. No `order` change is
+   needed — flex children already lay out right-to-left, so the icon naturally
+   occupies the inline-end side, which in Arabic is the left. */
+[dir="rtl"] .btn__icon--forward,
+[dir="rtl"] .arrow-link__icon {
+  transform: scaleX(-1);
+}
+
+.btn:hover .btn__icon--forward {
+  transform: translate3d(3px, 0, 0);
+}
+
+/* The nudge follows the glyph: right in LTR, left in RTL. */
+[dir="rtl"] .btn:hover .btn__icon--forward {
+  transform: translate3d(-3px, 0, 0) scaleX(-1);
+}
+
+/* --- Variants ------------------------------------------------------------ */
+
+/* Primary: warm charcoal. The default, most confident action. */
+.btn--primary {
+  --btn-bg: var(--od-charcoal);
+  --btn-fg: var(--od-ivory);
+}
+.btn--primary:hover { --btn-bg: var(--od-charcoal-soft); }
+
+/* Secondary: hairline outline. Quiet, architectural. */
+.btn--secondary {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-text);
+  --btn-border: var(--color-line-strong);
+}
+.btn--secondary:hover {
+  --btn-bg: var(--od-charcoal);
+  --btn-fg: var(--od-ivory);
+  --btn-border: var(--od-charcoal);
+}
+
+/* Accent: muted olive. Used sparingly, once per view at most. */
+.btn--accent {
+  --btn-bg: var(--od-olive);
+  --btn-fg: var(--od-ivory);
+}
+.btn--accent:hover { --btn-bg: var(--od-olive-deep); }
+
+/* Inverse: for use on charcoal sections */
+.btn--inverse {
+  --btn-bg: var(--od-ivory);
+  --btn-fg: var(--od-charcoal);
+}
+.btn--inverse:hover { --btn-bg: #fff; }
+
+.btn--inverse-outline {
+  --btn-bg: transparent;
+  --btn-fg: var(--od-ivory);
+  --btn-border: var(--color-line-inverse);
+}
+.btn--inverse-outline:hover {
+  --btn-bg: var(--od-ivory);
+  --btn-fg: var(--od-charcoal);
+  --btn-border: var(--od-ivory);
+}
+
+/* Quiet: text-only action with a trailing rule */
+.btn--quiet {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-text);
+  --btn-pad-x: 0;
+  --btn-pad-y: 0.35rem;
+  min-block-size: auto;
+  border-radius: 0;
+  border-block-end: var(--hairline) solid var(--color-line-strong);
+}
+.btn--quiet:hover {
+  --btn-bg: transparent;
+  transform: none;
+  border-block-end-color: var(--color-text);
+}
+
+/* --- Sizes --------------------------------------------------------------- */
+.btn--sm {
+  --btn-pad-y: 0.6rem;
+  --btn-pad-x: 1.1rem;
+  min-block-size: 2.35rem;
+  font-size: var(--text-caption);
+}
+
+.btn--lg {
+  --btn-pad-y: 1.1rem;
+  --btn-pad-x: 2.1rem;
+  min-block-size: 3.35rem;
+  font-size: var(--text-body);
+}
+
+.btn--block { width: 100%; }
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.btn-group--stack { flex-direction: column; align-items: stretch; }
+
+/* -------------------------------------------------------------------------
+   6 · ARROW LINK — the editorial "read more" affordance
+   ------------------------------------------------------------------------- */
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: var(--text-body-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+  text-decoration: none;
+  padding-block-end: 0.25rem;
+  border-block-end: var(--hairline) solid var(--color-line);
+  transition: border-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+
+.arrow-link:hover {
+  border-block-end-color: var(--color-text);
+  color: var(--color-text-strong);
+}
+
+.arrow-link:hover .arrow-link__icon { transform: translate3d(4px, 0, 0); }
+/* Arabic reads forward to the left — mirror the glyph and nudge that way. */
+[dir="rtl"] .arrow-link:hover .arrow-link__icon {
+  transform: translate3d(-4px, 0, 0) scaleX(-1);
+}
+
+.arrow-link--inverse { color: var(--color-text-inverse); border-block-end-color: var(--color-line-inverse); }
+.arrow-link--inverse:hover { border-block-end-color: var(--od-ivory); color: #fff; }
+
+/* -------------------------------------------------------------------------
+   7 · BADGES / CHIPS / META
+   ------------------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.28em 0.7em;
+  font-size: var(--text-eyebrow);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+  background-color: transparent;
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-2xs);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.badge--solid { background-color: var(--od-olive); color: var(--od-ivory); border-color: transparent; }
+.badge--brass { color: var(--od-brass); border-color: color-mix(in srgb, var(--od-brass) 42%, transparent); }
+.badge--inverse { color: var(--color-text-inverse); border-color: var(--color-line-inverse); }
+.badge--bare { border-color: transparent; padding-inline: 0; letter-spacing: 0.14em; }
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  list-style: none;
+  padding: 0;
+  font-size: var(--text-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.meta-list li { display: inline-flex; align-items: center; gap: 0.5em; }
+
+.meta-list li + li::before {
+  content: "";
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  background-color: var(--color-text-faint);
+  margin-inline-end: 0.75em;
+}
+
+/* -------------------------------------------------------------------------
+   8 · DEMO / FICTIONAL-CONTENT DISCLOSURE
+   ODONVELL is a fictional showcase clinic. This component keeps that
+   honest wherever demo data appears. Discrete but always available.
+   ------------------------------------------------------------------------- */
+.demo-note {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.55em;
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.demo-note__dot {
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: 0.55em;
+  border-radius: 50%;
+  background-color: var(--od-brass);
+  flex: none;
+}
+
+.section--inverse .demo-note { color: var(--color-text-inverse-soft); }
+
+/* -------------------------------------------------------------------------
+   9 · CARDS
+   Editorial cards, not SaaS tiles: hairline borders, no heavy shadows,
+   generous internal padding, no pill shapes.
+   ------------------------------------------------------------------------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background-color: var(--color-surface);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur-base) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out);
+}
+
+.card--flush { padding: 0; overflow: hidden; }
+.card--bare { background-color: transparent; border-color: transparent; padding-inline: 0; }
+.card--inverse {
+  background-color: transparent;
+  border-color: var(--color-line-inverse);
+  color: var(--color-text-inverse);
+}
+.card--inverse :is(h3, h4, h5) { color: var(--color-text-inverse); }
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+}
+
+.card--flush .card__body { padding: var(--space-lg); }
+
+.card__title {
+  font-size: var(--text-title-md);
+  line-height: var(--lh-title);
+}
+
+.card__text {
+  font-size: var(--text-body-sm);
+  line-height: 1.7;
+  color: var(--color-text-soft);
+}
+
+.card__footer {
+  margin-block-start: auto;
+  padding-block-start: var(--space-sm);
+}
+
+.card__index {
+  font-family: var(--font-editorial);
+  font-size: var(--text-caption);
+  color: var(--color-text-faint);
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+.card--link {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card--link:hover {
+  border-color: var(--color-line-strong);
+  background-color: #fff;
+}
+
+/* -------------------------------------------------------------------------
+   10 · MEDIA FRAMES
+   Consistent crop, consistent treatment. One soft warm veil unifies
+   photography that comes from different sources.
+   ------------------------------------------------------------------------- */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--od-bone);
+  border-radius: var(--radius-sm);
+  isolation: isolate;
+}
+
+.media-frame > img,
+.media-frame > video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+.media-frame--portrait { aspect-ratio: 4 / 5; }
+.media-frame--square   { aspect-ratio: 1 / 1; }
+.media-frame--landscape { aspect-ratio: 3 / 2; }
+.media-frame--cinema   { aspect-ratio: 16 / 9; }
+.media-frame--editorial { aspect-ratio: 5 / 6; }
+
+/* The unifying treatment: very slight warmth + contrast settling */
+.media-frame__img {
+  filter: saturate(0.94) contrast(1.02);
+}
+
+.media-frame--zoom > img:hover,
+a:hover .media-frame--zoom > img,
+.card--link:hover .media-frame > img {
+  transform: scale(1.025);
+}
+
+.media-frame__caption {
+  margin-block-start: var(--space-2xs);
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.figure__credit {
+  font-size: var(--text-caption);
+  color: var(--color-text-faint);
+}
+
+/* Editorial split: asymmetric text + image composition */
+.editorial {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+@media (min-width: 62rem) {
+  .editorial {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: var(--space-3xl);
+  }
+  .editorial--reverse > :first-child { order: 2; }
+  .editorial--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.editorial__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: var(--measure-base);
+}
+
+/* -------------------------------------------------------------------------
+   11 · STAT — used sparingly, never as decorative brag-numbers
+   ------------------------------------------------------------------------- */
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stat__value {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: var(--ls-display);
+  color: var(--color-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__label {
+  font-size: var(--text-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.stat-grid {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+/* -------------------------------------------------------------------------
+   12 · LISTS
+   ------------------------------------------------------------------------- */
+.list-plain {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.list-rule > li {
+  padding-block: var(--space-sm);
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+}
+
+.list-rule > li:first-child { border-block-start: 0; padding-block-start: 0; }
+.list-rule > li:last-child { padding-block-end: 0; }
+
+.list-checked {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.list-checked > li {
+  display: flex;
+  gap: 0.75em;
+  align-items: flex-start;
+  font-size: var(--text-body-sm);
+  line-height: 1.65;
+  color: var(--color-text-soft);
+}
+
+.list-checked__mark {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  margin-block-start: 0.28em;
+  flex: none;
+  color: var(--od-olive);
+}
+
+.list-numbered {
+  list-style: none;
+  padding: 0;
+  counter-reset: od-step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.list-numbered > li {
+  counter-increment: od-step;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: start;
+}
+
+.list-numbered > li::before {
+  content: counter(od-step, decimal-leading-zero);
+  font-family: var(--font-editorial);
+  font-size: var(--text-caption);
+  letter-spacing: 0.1em;
+  color: var(--color-text-faint);
+  padding-block-start: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-bare {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2xs);
+  font-size: var(--text-body-sm);
+  color: var(--color-text-soft);
+}
+
+/* Inline definition pair — used for compact spec rows */
+.spec-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: var(--space-xs);
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+  font-size: var(--text-body-sm);
+}
+
+.spec-row__key {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.spec-row__value { color: var(--color-text); }
+
+/* -------------------------------------------------------------------------
+   13 · CARD PARTS (shared by media + content cards)
+   ------------------------------------------------------------------------- */
+.card__media { position: relative; overflow: hidden; background-color: var(--od-bone); }
+
+.card__media > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: saturate(0.94) contrast(1.02);
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+.card--link:hover .card__media > img { transform: scale(1.025); }
+
+.card__index,
+.card__part {
+  font-family: var(--font-editorial);
+  font-size: var(--text-caption);
+  letter-spacing: 0.14em;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.card__index { font-variant-numeric: tabular-nums; }
+
+.media-flag {
+  position: absolute;
+  inset-block-start: var(--space-2xs);
+  inset-inline-start: var(--space-2xs);
+  z-index: var(--z-media);
+  padding: 0.28em 0.6em;
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background-color: color-mix(in srgb, var(--od-charcoal) 84%, transparent);
+  color: var(--od-ivory);
+  border-radius: var(--radius-2xs);
+}
+
+/* -------------------------------------------------------------------------
+   14 · FIGURE ROW (consistent multi-image presentation)
+   ------------------------------------------------------------------------- */
+.figure__row {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+/* -------------------------------------------------------------------------
+   16 · STATUS REGION (aria-live) — visually quiet, always announceable
+   ------------------------------------------------------------------------- */
+.od-status {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: var(--space-md);
+}
+
+.od-status:empty { display: none; }
+
+.od-status__message {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-inline-size: min(32rem, 92vw);
+  padding: 0.7rem 1.1rem;
+  background-color: var(--od-charcoal);
+  color: var(--od-ivory);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-caption);
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+/* -------------------------------------------------------------------------
+   15 · FORM VALIDATION — applied only after user interaction
+   Silence is correct before the user touches a field.
+   ------------------------------------------------------------------------- */
+.field.is-valid .field__control { border-color: var(--od-success); }
+.field.is-invalid .field__control {
+  border-color: var(--od-danger);
+  background-color: var(--od-danger-soft);
+}
+.field.is-invalid .field__error { display: flex; gap: 0.4em; align-items: center; }
+.field.is-invalid .field__hint { display: none; }
+.field.is-invalid .field__label { color: var(--od-danger); }
+.field.is-valid .field__hint { color: var(--od-success); }
+
+.field.is-invalid.is-shaken { animation: od-field-nudge var(--dur-base) var(--ease-out) both; }
+
+@keyframes od-field-nudge {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-3px, 0, 0); }
+  75% { transform: translate3d(3px, 0, 0); }
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.fieldset__legend {
+  font-size: var(--text-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+  padding: 0;
+  margin-block-end: var(--space-2xs);
+}
+
+/* =========================================================================
+   RESPONSIVE GRID SYSTEM — BUILD 01 §07, §18
+   An editorial grid with five documented breakpoints. Deliberately NOT a
+   12-column framework: ODONVELL composes asymmetrically (text against image,
+   narrow against wide) rather than filling equal columns.
+
+   Breakpoints
+     mobile          < 40rem     ( < 640px )   single column, generous gutter
+     tablet          >= 40rem    ( >= 640px )  two columns, balanced editorial
+     laptop          >= 62rem    ( >= 992px )  asymmetric compositions begin
+     desktop         >= 80rem    ( >= 1280px ) full editorial grid + wide media
+     large desktop   >= 96rem    ( >= 1536px ) content capped, type scales up
+
+   Available as tokens for documentation and future container queries.
+   ========================================================================= */
+:root {
+  --bp-mobile: 40rem;
+  --bp-tablet: 62rem;
+  --bp-laptop: 80rem;
+  --bp-desktop: 96rem;
+}
+
+/* Base: single column everywhere, then progressively composed. */
+.grid-editorial {
+  display: grid;
+  gap: var(--measure-grid-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- tablet: two even columns for parallel content ---------------- */
+@media (min-width: 40rem) {
+  .grid-editorial--2,
+  .grid-editorial--3,
+  .grid-editorial--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Text/primary paired with a supporting aside */
+  .grid-editorial--aside {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  /* Reversed asymmetry — the "wide end" variant */
+  .grid-editorial--aside-end {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+}
+
+/* ---- laptop: asymmetry becomes the default editorial voice -------- */
+@media (min-width: 62rem) {
+  .grid-editorial--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid-editorial--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Signature composition: 8/4 on a 12-column base */
+  .grid-editorial--8-4 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .grid-editorial--8-4 > :first-child { grid-column: span 7; }
+  .grid-editorial--8-4 > :last-child { grid-column: span 5; }
+
+  /* Signature composition: 5/7 — image leads */
+  .grid-editorial--5-7 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .grid-editorial--5-7 > :first-child { grid-column: span 5; }
+  .grid-editorial--5-7 > :last-child { grid-column: span 7; }
+
+  /* Offset column — creates deliberate whitespace, an editorial cue */
+  .grid-editorial--offset > :first-child { grid-column-start: 2; }
+
+  /* Content held off the far edge, for dense sections */
+  .grid-editorial--inset { padding-inline-end: clamp(0rem, 8vw, 7rem); }
+}
+
+/* ---- desktop / large desktop: type and media grow, measure does not --- */
+@media (min-width: 80rem) {
+  .grid-editorial { gap: var(--space-xl); }
+
+  /* A full-bleed media strip that escapes the container, but only where the
+     viewport can afford it — never on mobile, where it would clip content. */
+  .bleed-inline {
+    margin-inline: calc((100% - min(100vw, var(--container-wide))) / 2);
+  }
+}
+
+@media (min-width: 96rem) {
+  /* Cap the reading measure so long lines never appear on large displays */
+  .grid-editorial--2 > *,
+  .grid-editorial--3 > *,
+  .grid-editorial--4 > * { max-width: 34rem; }
+
+  /* Large desktop gets a wider container, not a stretched one */
+  .container--wide { max-width: 82rem; }
+}
+
+/* ---- Direction-aware ordering -------------------------------------
+   Reading order in markup stays logical (primary content first). Only the
+   visual order flips, and it flips with the writing direction rather than
+   against it — so an image that leads in Arabic leads in English too. */
+@media (min-width: 62rem) {
+  .grid-editorial--media-first > :first-child { order: 2; }
+  .grid-editorial--media-first > :last-child { order: 1; }
+}
+
+/* ---- Column-spanning helpers -------------------------------------- */
+.span-full { grid-column: 1 / -1; }
+
+@media (min-width: 62rem) {
+  .span-6 { grid-column: span 6; }
+  .span-4 { grid-column: span 4; }
+}
+
+/* =========================================================================
+   BUTTON LOADING STATE — BUILD 01 §10
+   A truthful pending state. The label stays in place (so the button does not
+   resize and shift layout) and an inline indicator appears beside it. The
+   button is genuinely disabled, and aria-busy announces the state.
+   ========================================================================= */
+.btn[aria-busy="true"],
+.btn.is-loading {
+  cursor: progress;
+  transform: none;
+  pointer-events: none;
+}
+
+.btn[aria-busy="true"] .btn__label,
+.btn.is-loading .btn__label {
+  opacity: 0.72;
+}
+
+.btn__spinner {
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: od-spin 720ms linear infinite;
+}
+
+@keyframes od-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Reduced motion still needs a pending signal, just a still one. */
+@media (prefers-reduced-motion: reduce) {
+  .btn__spinner {
+    animation: none;
+    border-block-start-color: currentColor;
+    opacity: 0.5;
+  }
+}
+
+/* =========================================================================
+   IMAGE SYSTEM — BUILD 01 §15, §22
+   One coherent treatment for every photographic role. The purpose is that
+   imagery from different sources still reads as a single visual world: a
+   shared warm veil, a shared crop discipline, and a shared "quiet" grade.
+
+   Alt-text strategy (documented here because it is a system rule, not a
+   per-page decision):
+     - Doctor portraits    → name + role, never "doctor smiling"
+     - Treatment imagery   → what the treatment addresses, patient language
+     - Results imagery     → "Before/After — [treatment], sample case"
+     - Decorative texture  → alt="" so screen readers skip it
+   Every image also declares width/height (or a fixed aspect-ratio frame) so
+   layout never shifts while loading.
+   ========================================================================= */
+
+/* Shared grade. Applied to every photographic asset in the project. */
+.img-graded {
+  filter: saturate(0.94) contrast(1.02);
+}
+
+/* ---- Role: hero ---------------------------------------------------------
+   Large, full-width, generally the first meaningful paint. Never lazy-loaded:
+   a hero that loads late is worse than no hero. */
+.img-hero {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 40rem) {
+  /* Mobile crop is a deliberate re-frame, not a scaled-down desktop shot.
+     A 16:9 hero on a phone is a letterbox strip — 4:5 restores presence. */
+  .img-hero {
+    aspect-ratio: 4 / 5;
+    object-position: center 38%;
+  }
+}
+
+/* ---- Role: doctor portrait ---------------------------------------------
+   Consistent 4:5 frame, consistent headroom. The face sits in the upper third
+   so portraits align across an editorial row regardless of source image. */
+.img-portrait {
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.img-portrait--wide { aspect-ratio: 3 / 4; }
+.img-portrait--square { aspect-ratio: 1 / 1; object-position: center 32%; }
+
+/* ---- Role: treatment imagery -------------------------------------------
+   Documentary rather than aspirational: the clinical environment, hands,
+   instruments, detail. Consistently landscape. */
+.img-treatment {
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* ---- Role: clinical detail ---------------------------------------------
+   Macro/detail crops (material, surface, instrument). Square keeps a grid of
+   these from feeling like a photo gallery. */
+.img-detail {
+  inline-size: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+/* ---- Role: editorial imagery -------------------------------------------
+   The tallest crop, used beside long-form copy. 5:6 is close to the 35mm
+   portrait ratio and composes well against a text column. */
+.img-editorial {
+  inline-size: 100%;
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+}
+
+/* ---- Role: results imagery ---------------------------------------------
+   CRITICAL: before and after must share identical crop, scale and lighting
+   treatment, or the comparison is unfair and reads as manipulation. Both
+   panes therefore use one fixed ratio and one identical object-position. */
+.img-result {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+/* ---- Loading behaviour ------------------------------------------------- */
+/*
+  Above-the-fold art opts in to eager loading through the MediaFrame prop
+  (`loading="eager"` / `fetchpriority="high"`), NOT through CSS — `loading` and
+  `fetchpriority` are HTML attributes with no CSS equivalents. What CSS does
+  own here is preventing layout shift and providing a tonal placeholder, so a
+  slow image never causes the page to jump or show a spinner over a box.
+*/
+.media-frame > img,
+.media-frame > video {
+  /* The frame's fixed aspect-ratio reserves the space before the file
+     arrives, so cumulative layout shift is effectively zero. */
+  background-color: var(--od-bone);
+}
+
+/* Skeleton state — a tonal placeholder, never a spinner over an image box. */
+.img-skeleton {
+  background-color: var(--od-bone);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  animation: od-shimmer 1.8s var(--ease-inout) infinite;
+}
+
+@keyframes od-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img-skeleton {
+    animation: none;
+    background-image: none;
+    background-color: var(--od-bone);
+  }
+}
+
+/* =========================================================================
+   PULL QUOTE / EDITORIAL BREAK — §21
+   A large restrained statement used to break long sections. Set in the display
+   face, never italic, never with decorative quotation marks.
+   ========================================================================= */
+.pullquote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-block: var(--space-xl);
+  border-block-start: var(--hairline) solid var(--color-line);
+  border-block-end: var(--hairline) solid var(--color-line);
+  max-width: var(--measure-narrow);
+}
+
+.pullquote__text {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  line-height: 1.42;
+  letter-spacing: var(--ls-display);
+  color: var(--color-text-strong);
+  text-wrap: pretty;
+}
+
+.pullquote__source {
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* =========================================================================
+   KEY–VALUE / SPEC TABLE — §22
+   For treatment facts (duration, sessions, materials) and doctor credentials.
+   Logical properties only, so it mirrors correctly in Arabic.
+   ========================================================================= */
+.spec-table {
+  display: grid;
+  gap: 0;
+  border-block-start: var(--hairline) solid var(--color-line-soft);
+}
+
+.spec-table__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-sm);
+  padding-block: var(--space-xs);
+  border-block-end: var(--hairline) solid var(--color-line-soft);
+  font-size: var(--text-body-sm);
+}
+
+.spec-table__key {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[lang="ar"] .spec-table__key { text-transform: none; letter-spacing: 0.02em; }
+
+.spec-table__value { color: var(--color-text); }

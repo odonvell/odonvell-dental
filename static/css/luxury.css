@@ -1,0 +1,836 @@
+/* =========================================================================
+   ODONVELL DENTAL — LUXURY EDITORIAL LAYER
+   Layer 6 of the design system (loaded LAST, after pages.css).
+
+   WHY A SEPARATE LAYER
+   The existing six layers already encode BUILD 01–03. This pass is a retune,
+   not a rewrite: it changes tone, type rhythm, mobile spacing and three
+   specific components (hero CTAs, treatments indexing, mobile drawer) without
+   editing the locked foundation. Keeping it in its own file means the whole
+   redesign can be reviewed as one diff, and reverted as one file.
+
+   Palette in force (luxury spec)
+     surface   #F9F6F0   warm cream            → --od-ivory
+     ink       #1A1A1A   high-contrast charcoal→ --od-charcoal (buttons, heads)
+     body      #2C2C2C   long-form reading text→ --color-text
+     divider   #E5E0D8   subtle warm rule      → --color-line / --od-edge
+
+   Typography in force
+     Arabic display   Amiri (editorial Naskh)  — hero/headline script, kept
+     Arabic UI/body   Tajawal → then fallbacks — modern clean sans
+     Numerals/index   IBM Plex Mono            — catalogue numbers only
+
+   Everything here is additive: no selector in this file is required for the
+   site to function, and every value resolves from the token layer.
+   ========================================================================= */
+
+/* =========================================================================
+   1 · TYPOGRAPHY & HIERARCHY
+   ========================================================================= */
+
+/* Body copy: the spec's reading colour and line-height. `--lh-body` is 1.6 in
+   the token layer; this restates it locally so the intent is visible here too. */
+body {
+  color: #2c2c2c;
+  line-height: 1.6;
+}
+
+[lang="ar"] body {
+  /* Tajawal sits slightly smaller on the em than the Latin face, so a hair
+     more leading keeps the two locales optically equal. */
+  line-height: 1.62;
+}
+
+/* ---- Arabic display: balanced line-height 1.4–1.5 ----------------------
+   The brief's first correction. Arabic calligraphic headings were set at the
+   Latin display line-height (1.06), which makes multi-line Naskh collide
+   descender-to-ascender. 1.45 is the band where a two- or three-line Arabic
+   headline reads comfortably *and* still feels like one block of type.
+
+   Latin display keeps its tight 1.06 — that is correct for Fraunces, and
+   loosening it would weaken the English editorial voice. */
+[lang="ar"] :is(h1, h2, h3, h4, h5, h6),
+[lang="ar"] :is(.t-display, .t-h1, .t-h2, .t-h3, .t-h4) {
+  line-height: var(--lh-display-ar, 1.45);
+}
+
+[lang="ar"] h1,
+[lang="ar"] .t-h1 {
+  line-height: 1.45;
+}
+
+/* Section headings are the second-most prominent step; a touch tighter than
+   H1 keeps the hierarchy legible without crowding. */
+[lang="ar"] h2,
+[lang="ar"] .t-h2,
+[lang="ar"] h3 {
+  line-height: 1.42;
+}
+
+/* ---- Hero headline sizing on small screens -----------------------------
+   The brief: titles must fit in 2–3 lines without crowding, and Arabic must
+   keep elegant line-height.
+
+   BUILD 10 refinement §4 — typography is now owned by one system rather than
+   isolated fixes:
+     · the homepage H1 is set in pages.css (its own desktop clamp plus its own
+       ≤61.99rem step), so it is deliberately absent from the groups below;
+     · the subpage heroes take the restrained shared step here — brand,
+       directory and utility heroes on one tier, detail heroes a notch quieter;
+     · Arabic hero leading is harmonised to 1.44 in a single place, with zero
+       letter-spacing (never negative). */
+@media (max-width: 61.99rem) {
+  :is(.clinic-hero__title, .experience-hero__title, .treatments-hero__title,
+      .doctors-hero__title, .results-hero__title, .faq-page-hero__title,
+      .booking-hero__title, .contact-hero__title) {
+    font-size: clamp(2.1rem, 8vw, 2.8rem);
+    line-height: 1.18;
+  }
+
+  :is(.treatment-detail-hero__title, .service-detail-hero__title,
+      .doctor-detail-hero__title, .case-detail-hero__title) {
+    font-size: clamp(1.9rem, 7.4vw, 2.5rem);
+    line-height: 1.2;
+  }
+
+  [lang="ar"] :is(.clinic-hero__title, .experience-hero__title,
+      .treatments-hero__title, .doctors-hero__title, .results-hero__title,
+      .faq-page-hero__title, .booking-hero__title, .contact-hero__title,
+      .treatment-detail-hero__title, .service-detail-hero__title,
+      .doctor-detail-hero__title, .case-detail-hero__title) {
+    line-height: 1.44;
+    letter-spacing: 0;
+  }
+
+  /* Sub-headings inside a page step down in parallel, or the H1 stops reading
+     as the largest thing on the screen. */
+  :is(h2, .t-h2) {
+    font-size: clamp(1.45rem, 6.4vw, 1.85rem);
+  }
+
+  [lang="ar"] :is(h2, .t-h2) {
+    line-height: 1.44;
+  }
+}
+
+/* ---- Desktop subpage H1 scale (BUILD 10 §4) ----------------------------
+   One restrained, shared scale for subpage heroes, tuned by archetype rather
+   than forced identical: brand and directory heroes carry the full step,
+   utility (FAQ, Booking, Contact) heroes sit below it, and detail heroes below
+   that. Each page keeps its own composition and identity — only the type step
+   is harmonised. Scoped to the desktop regime so it never competes with the
+   mobile step above. */
+@media (min-width: 62rem) {
+  /* BUILD 10.1 §3 — the shared subpage step is split by archetype so a hero H1
+     no longer outgrows its text column. Brand/story heroes (Clinic, Patient
+     Experience) sit at the top of the scale; directory/discovery heroes
+     (Treatments, Doctors, Results) a notch below so their wider text column is
+     not overrun; utility and detail heroes keep their quieter steps. */
+
+  /* Brand / story — Clinic, Patient Experience. Max ~3.7rem. */
+  :is(.clinic-hero__title, .experience-hero__title) {
+    font-size: clamp(2.7rem, 3.6vw, 3.7rem);
+  }
+
+  /* Directory / discovery — Treatments, Doctors, Results. Max ~3.6rem. */
+  :is(.treatments-hero__title, .doctors-hero__title, .results-hero__title) {
+    font-size: clamp(2.6rem, 3.5vw, 3.6rem);
+  }
+
+  /* Utility — FAQ, Booking, Contact. Deliberately smaller and task-focused;
+     not enlarged to match the brand heroes. */
+  :is(.faq-page-hero__title, .booking-hero__title, .contact-hero__title) {
+    font-size: clamp(2.5rem, 3.8vw, 3.5rem);
+  }
+
+  /* Detail — Treatment / Service / Doctor / Case detail. Inherits only safe
+     spacing and Arabic leading; not enlarged. */
+  :is(.treatment-detail-hero__title, .service-detail-hero__title,
+      .doctor-detail-hero__title, .case-detail-hero__title) {
+    font-size: clamp(2.15rem, 3.4vw, 3rem);
+  }
+}
+
+/* ---- Subtitles / ledes --------------------------------------------------
+   Ultra-clean sans, 1.6 leading, and the reading colour rather than the
+   recessive one — a lede is content, not metadata. */
+:is(.home-hero__lede, .treatments-hero__prose, .treatment-detail-hero__lede,
+    .service-detail-hero__lede, .masthead__lede, .section-head__lede) {
+  line-height: 1.6;
+  color: #2c2c2c;
+}
+
+[lang="ar"] :is(.home-hero__lede, .treatment-detail-hero__lede,
+    .service-detail-hero__lede, .masthead__lede, .section-head__lede) {
+  line-height: 1.7;
+}
+
+/* Prose blocks read at the spec's body rhythm and colour. */
+.prose {
+  line-height: 1.68;
+  color: #2c2c2c;
+}
+
+[lang="ar"] .prose {
+  line-height: 1.78;
+}
+
+/* =========================================================================
+   2 · LAYOUT & SPACING
+   ========================================================================= */
+
+/* ---- Mobile section padding --------------------------------------------
+   The brief asks for 32–40px of breathing room above and below each mobile
+   section. Applied as the explicit band: `clamp(2rem, …, 2.5rem)` resolves to
+   32px at the narrow end and 40px by the wide end of the mobile regime, so no
+   section is ever tighter than 32px and never sprawls past 40px.
+
+   Note this is a *change of rhythm*, not just a floor: the fluid desktop token
+   `--section-y` resolves to ~72px at 390px, which on a phone reads as large
+   gaps between short sections. Desktop keeps that generous editorial rhythm
+   untouched — only the mobile regime is retuned. */
+@media (max-width: 47.99rem) {
+  .section {
+    padding-block: clamp(2rem, 6vw, 2.5rem);
+  }
+
+  /* The tight variant stays visibly tighter while its floor is still 32px, so
+     no mobile section in the system drops below the brief's minimum. */
+  .section--tight {
+    padding-block: clamp(2rem, 5.5vw, 2.25rem);
+  }
+
+  /* Generous horizontal page margin, in the same generous spirit: 24px at the
+     narrow end growing to 32px. */
+  :root {
+    --gutter: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  /* Hairline-topped editorial rows keep their internal rhythm at 32px+ so a
+     long index does not turn into a solid block of text. */
+  .treatments-index__item,
+  .service-detail-related__item {
+    padding-block: var(--space-md);
+  }
+}
+
+/* =========================================================================
+   3 · HERO CTAs — solid charcoal primary, ghost secondary, stacked on mobile
+   ========================================================================= */
+
+/* The primary action is already charcoal-on-ivory by variant. This restates
+   the exact luxury values so the two hero buttons are unambiguously the pair
+   the brief specifies, independent of any later variant edit. */
+.btn--primary {
+  --btn-bg: #1a1a1a;
+  --btn-fg: #ffffff;
+  --btn-border: #1a1a1a;
+}
+
+.btn--primary:hover {
+  --btn-bg: #2b2b2b;
+  --btn-border: #2b2b2b;
+}
+
+/* Secondary: outlined / ghost. Transparent fill, charcoal label, hairline. */
+.btn--secondary {
+  --btn-bg: transparent;
+  --btn-fg: #1a1a1a;
+  --btn-border: #d9d2c7;
+}
+
+.btn--secondary:hover {
+  --btn-bg: transparent;
+  --btn-fg: #1a1a1a;
+  --btn-border: #1a1a1a;
+}
+
+@media (max-width: 47.99rem) {
+  /* Stack vertically, full width, equal height, one consistent gap.
+
+     Deliberately plain class selectors, NOT `:where(...)`. A zero-specificity
+     selector would lose to the existing `pages.css` rules of equal weight
+     (`.home-hero__actions { gap: var(--space-sm) }`, and the treatments /
+     detail / service hero variants), so the intended 12px rhythm would be
+     silently replaced by 16px. These selectors match that specificity and win
+     on source order, because this layer is loaded last.
+
+     `align-items: stretch` on a column flex container already makes every
+     child fill the cross axis, so the children need no width of their own —
+     and because each hero uses `size="lg"` for both buttons, they are equal
+     in height by construction rather than by a magic number. */
+  .home-hero__actions,
+  .treatments-hero__actions,
+  .treatment-detail-hero__actions,
+  .service-detail-hero__actions,
+  .treatments-close__actions,
+  .treatment-detail-close__actions,
+  .service-detail-close__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    inline-size: 100%;
+  }
+
+  /* A vertical lift on hover reads as jitter when buttons are stacked, so the
+     stacked state uses the fill/border change only. */
+  .home-hero__actions .btn:hover,
+  .treatments-hero__actions .btn:hover,
+  .treatment-detail-hero__actions .btn:hover,
+  .service-detail-hero__actions .btn:hover {
+    transform: none;
+  }
+}
+
+/* =========================================================================
+   4 · TREATMENTS PAGE — numbered categories + sub-service link list
+   ========================================================================= */
+
+/* ---- Numbered categories: light-grey monospaced index ------------------
+   The brief asks for a clean light-grey *monospaced* numeral. Monospace gives
+   every index the same width, so 01/02/…/14 align down the page as a column
+   instead of drifting — which is what makes an index scan. */
+.treatments-index__index,
+.art-plate__index,
+.service-detail-related__index,
+.service-detail-timeline__index,
+.treatment-detail-timeline__index,
+.section-head__index,
+.drawer__nav-index {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.treatments-index__index {
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  /* Light grey: present enough to index by, faint enough to stay secondary
+     to the category name it numbers. */
+  color: #b8b2a7;
+}
+
+/* ---- Sub-services: underlined link list, 12px gap ---------------------- */
+.treatments-index__services {
+  display: flex;
+  flex-wrap: wrap;
+  /* 12px between items, per the brief. Row and column get the same 12px so a
+     wrapped list keeps an even optical rhythm rather than a loose second row. */
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.treatments-index__services > li {
+  display: flex;
+}
+
+.treatments-index__services a {
+  display: inline-flex;
+  align-items: center;
+  /* A comfortable touch target without drawing a box: the underline is the
+     affordance, the padding is the hit area. */
+  min-block-size: 2.25rem;
+  padding-block: 0.35rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: #2c2c2c;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #d9d2c7;
+  text-underline-offset: 0.3em;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+/* Hover / active: the rule darkens to the ink colour and the label follows.
+   Saturation change only — no movement, so a wrapped list does not shift. */
+.treatments-index__services a:hover,
+.treatments-index__services a:focus-visible {
+  color: #1a1a1a;
+  text-decoration-color: #1a1a1a;
+}
+
+.treatments-index__services a:active {
+  color: #1a1a1a;
+  text-decoration-color: #1a1a1a;
+}
+
+/* Path/service pages use the same index grammar, so the catalogue reads as one
+   system wherever it appears. */
+.service-detail-related__index,
+.service-detail-timeline__index,
+.treatment-detail-timeline__index {
+  color: #b8b2a7;
+}
+
+/* =========================================================================
+   5 · MOBILE MENU DRAWER
+   Charcoal overlay panel, smooth slide-in, numbered links, close (X) in the
+   top-left corner.
+   ========================================================================= */
+
+/* The high-contrast charcoal the brief names, and the slide-in easing. The
+   panel already translated 100% → 0 under `data-open`; this pass only retunes
+   the surface tone, the easing and the head geometry. */
+.drawer__panel {
+  background-color: #1a1a1a;
+  border-inline-start: var(--hairline) solid rgba(255, 255, 255, 0.1);
+  transition: transform 420ms cubic-bezier(0.16, 0.84, 0.28, 1);
+}
+
+.drawer__head {
+  background-color: #1a1a1a;
+  border-block-end: var(--hairline) solid rgba(255, 255, 255, 0.1);
+}
+
+/* ---- Close (X) — physical top-left corner ------------------------------
+   The brief places the close control in the *top-left corner* — a PHYSICAL
+   corner, in both locales. That is why this one component uses physical
+   properties rather than logical ones: logical `inline-start` would put the
+   control on the right in Arabic, contradicting the brief, and would then
+   collide with content whose padding was computed logically.
+
+   The head is therefore laid out physically: the left padding always clears
+   the 44px control, and the eyebrow is pushed to the physical right with
+   `margin-left: auto`, so the two can never overlap in either direction.
+
+   The 44px hit area is preserved — the control is frameless, not smaller. */
+.drawer__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-md);
+  padding-left: calc(0.85rem + 2.75rem + var(--space-sm));
+  padding-right: var(--gutter);
+}
+
+.drawer__close {
+  position: absolute;
+  inset-block-start: 50%;
+  left: 0.85rem;
+  transform: translateY(-50%);
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  border: var(--hairline) solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: #ffffff;
+  opacity: 0.9;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.drawer__close:hover,
+.drawer__close:focus-visible {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* Sits opposite the control, hard against the physical right edge. */
+.drawer__head > .eyebrow {
+  order: 2;
+  margin-left: auto;
+  text-align: right;
+}
+
+/* ---- Numbered links ---------------------------------------------------- */
+/* Numbers take the monospaced face and stay recessive; the destination stays
+   the loudest thing in the row. */
+.drawer__nav-index {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.34);
+}
+
+.drawer__nav a {
+  /* 56px rows: comfortably above the 44px touch minimum, and enough air that
+     a numbered index does not read as a dense list. */
+  min-block-size: 3.5rem;
+  padding-block: 1.05rem;
+  transition: color 160ms ease, padding-inline-start 200ms ease;
+}
+
+/* Hover / current: a small inward indent plus a brightening label. Indent is
+   inline-start so it reads as "stepping into" the row in both directions. */
+.drawer__nav a:hover,
+.drawer__nav a:focus-visible {
+  color: #ffffff;
+  padding-inline-start: 0.5rem;
+}
+
+.drawer__nav a[aria-current="page"] {
+  color: #ffffff;
+}
+
+/* The current page is marked by its number going full-strength, not by a
+   background fill — a filled row would read as a selected tab. */
+.drawer__nav a[aria-current="page"] .drawer__nav-index {
+  color: #ffffff;
+}
+
+.drawer__panel :is(a, button):focus-visible {
+  outline: var(--focus-width, 2px) solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* =========================================================================
+   6 · MOTION — reduced motion
+   The slide-in becomes an instant swap, and every hover transition that moves
+   an element is neutralised. Nothing is hidden as a result: the panel still
+   appears and its content is fully visible.
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .drawer__panel,
+  .drawer__close,
+  .drawer__nav a,
+  .treatments-index__services a,
+  .btn {
+    transition: none;
+  }
+
+  .drawer__nav a:hover,
+  .drawer__nav a:focus-visible {
+    padding-inline-start: 0;
+  }
+}
+
+/* =========================================================================
+   7 · VISUAL RECOVERY — WARM IMAGE FRAMES, RESULTS COMPARISON, RESTRAINED MOTION
+   =========================================================================
+   The first visual pass shipped photographs in bare rectangles with square
+   corners, which read as "pasted onto" the page. This layer gives every
+   photograph a shared, role-based frame and a restrained motion system, using
+   only tokens that already exist. No gradient, no glass, no glow, no neon, no
+   medical blue. This file loads LAST, so it retunes without editing any locked
+   foundation layer.
+   ========================================================================= */
+
+:root {
+  /* One radius scale per image role, so a crop family is framed consistently. */
+  --frame-radius-hero: clamp(1.25rem, 2vw, 2rem);
+  --frame-radius-editorial: clamp(1rem, 1.5vw, 1.5rem);
+  --frame-radius-portrait: clamp(1rem, 1.2vw, 1.35rem);
+  --frame-radius-results: clamp(1.25rem, 1.8vw, 1.75rem);
+  /* Warm matte surfaces for the frames — never pure white, never charcoal. */
+  --frame-matte: var(--od-bone);
+  --frame-mat-plane: var(--od-sand);
+  --frame-hairline: rgba(86, 84, 67, 0.18);
+  --frame-shadow: 0 18px 44px -30px rgba(44, 44, 44, 0.3);
+}
+
+/* ---- 7.1 · Hero frames --------------------------------------------------
+   A large editorial field with a soft warm radius, clipped so the photograph
+   merges with the section rather than sitting on top of it. No hard border. */
+.home-hero__figure,
+.clinic-hero__figure,
+.treatments-hero__figure,
+.doctors-hero__figure,
+.results-hero__figure,
+.experience-hero__figure,
+.faq-page-hero__figure,
+.booking-hero__figure,
+.contact-hero__figure,
+.treatment-detail-hero__figure,
+.service-detail-hero__figure,
+.case-detail-hero__figure,
+.doctor-detail-hero__figure {
+  border-radius: var(--frame-radius-hero);
+  overflow: hidden;
+  background-color: var(--frame-matte);
+  box-shadow: var(--frame-shadow);
+}
+
+/* ---- 7.2 · Editorial + section frames ----------------------------------
+   The supporting media (story, precision, section figures) gets the smaller
+   editorial radius, and the doctor portraits their own. The image itself
+   inherits the frame's radius, overriding the local `border-radius: 0`. */
+.home-story__media,
+.home-precision__media,
+.home-location__media,
+.experience-children__media,
+.results-entry__figure,
+.results-documentation__figure,
+.clinic-story__figure,
+.clinic-environment__figure,
+.clinic-approach__figure,
+.clinic-consultation__figure,
+.clinic-split__figure,
+.clinic-comfort__figure,
+.clinic-standards__figure,
+.clinic-location__figure {
+  border-radius: var(--frame-radius-editorial);
+  overflow: hidden;
+  background-color: var(--frame-matte);
+}
+
+.doctors-entry__figure {
+  border-radius: var(--frame-radius-portrait);
+  overflow: hidden;
+  background-color: var(--frame-matte);
+}
+
+.editorial-image,
+.art-plate,
+.img-graded {
+  border-radius: inherit;
+}
+
+/* A restrained offset matte plane behind the two flagship heroes only: a warm
+   stone field that extends past one corner, so the photograph reads as part of
+   an editorial composition rather than a floating card. No gradient, no glow. */
+@media (min-width: 62rem) {
+  .home-hero__figure,
+  .clinic-hero__figure {
+    position: relative;
+  }
+  .home-hero__figure::after,
+  .clinic-hero__figure::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block-end: -0.9rem;
+    inset-inline-end: -0.9rem;
+    inline-size: 42%;
+    block-size: 42%;
+    border-radius: var(--frame-radius-hero);
+    background-color: var(--frame-mat-plane);
+  }
+}
+
+/* ---- 7.3 · Results comparison unit -------------------------------------
+   ONE unified comparison: a warm matte outer surface, a hairline separator
+   between the panes, and clipped panes of identical ratio. Desktop shows the
+   two views side by side; a phone stacks them at the same width and crop, so
+   neither view is ever larger or more zoomed than the other. */
+.result-preview__pair {
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background-color: var(--frame-hairline);
+  border-radius: var(--frame-radius-results);
+  overflow: hidden;
+  box-shadow: none;
+}
+
+@media (min-width: 40rem) {
+  .result-preview__pair { grid-template-columns: 1fr 1fr; }
+}
+
+.result-preview__pane {
+  background-color: var(--frame-matte);
+  border-radius: 0;
+}
+
+.result-preview__pane > img {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-position: center 45%;
+  border-radius: 0;
+}
+
+/* The Before/After label is a restrained band beneath the clinical area, not a
+   dark chip over it — no black border, no shadow, fully readable and mirrored
+   correctly in Arabic by the logical properties. */
+.result-preview__tag {
+  position: static;
+  display: block;
+  padding-block: 0.5rem 0.55rem;
+  padding-inline: 0.75rem;
+  background-color: var(--frame-matte);
+  color: var(--color-text-muted);
+  border-start-end-radius: 0;
+}
+
+/* ---- 7.4 · Restrained motion -------------------------------------------
+   Image interaction on pointer devices only: a small scale inside a stable,
+   clipped container, so nothing jumps and no layout shifts. */
+@media (hover: hover) and (pointer: fine) {
+  .editorial-image {
+    transition: transform var(--dur-slow) var(--ease-editorial);
+  }
+  :is(
+      .home-hero__figure,
+      .clinic-hero__figure,
+      .treatments-hero__figure,
+      .doctors-hero__figure,
+      .results-hero__figure,
+      .experience-hero__figure,
+      .faq-page-hero__figure,
+      .booking-hero__figure,
+      .contact-hero__figure,
+      .treatment-detail-hero__figure,
+      .service-detail-hero__figure,
+      .case-detail-hero__figure,
+      .doctor-detail-hero__figure,
+      .home-story__media,
+      .home-location__media,
+      .clinic-story__figure,
+      .clinic-environment__figure,
+      .experience-arrival__figure,
+      .experience-children__media,
+      .results-entry__figure
+    )
+    .editorial-image {
+    transition: transform var(--dur-slow) var(--ease-editorial);
+  }
+  :is(
+      .home-hero__figure,
+      .clinic-hero__figure,
+      .treatments-hero__figure,
+      .doctors-hero__figure,
+      .results-hero__figure,
+      .experience-hero__figure,
+      .faq-page-hero__figure,
+      .booking-hero__figure,
+      .contact-hero__figure,
+      .treatment-detail-hero__figure,
+      .service-detail-hero__figure,
+      .case-detail-hero__figure,
+      .doctor-detail-hero__figure,
+      .home-story__media,
+      .home-location__media,
+      .clinic-story__figure,
+      .clinic-environment__figure,
+      .experience-arrival__figure,
+      .experience-children__media,
+      .results-entry__figure
+    ):hover
+    .editorial-image {
+    transform: scale(1.022);
+  }
+}
+
+/* ---- 7.5 · Reduced motion ----------------------------------------------
+   Every transform introduced above is neutralised, and the existing reveal
+   distance already collapses in base.css. Nothing is hidden as a result. */
+@media (prefers-reduced-motion: reduce) {
+  .editorial-image {
+    transition: none;
+  }
+  :is(
+      .home-hero__figure,
+      .clinic-hero__figure,
+      .treatments-hero__figure,
+      .doctors-hero__figure,
+      .results-hero__figure,
+      .experience-hero__figure,
+      .faq-page-hero__figure,
+      .booking-hero__figure,
+      .contact-hero__figure,
+      .treatment-detail-hero__figure,
+      .service-detail-hero__figure,
+      .case-detail-hero__figure,
+      .doctor-detail-hero__figure,
+      .home-story__media,
+      .home-location__media,
+      .clinic-story__figure,
+      .clinic-environment__figure,
+      .experience-arrival__figure,
+      .experience-children__media,
+      .results-entry__figure
+    ):hover
+    .editorial-image {
+    transform: none;
+  }
+}
+
+/* =========================================================================
+   BUILD 12 · TARGETED HERO CORRECTIONS
+   One block, scoped narrowly. Nothing here redefines a design token, changes
+   an image file, or alters a protected surface (Arabic homepage, Arabic
+   Results, desktop FAQ in either language, Arabic Treatments copy).
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   C · HOMEPAGE — ENGLISH ONLY, DESKTOP ONLY
+   The English opening reads a step oversized against the window at 100% zoom,
+   while the Arabic opening is approved and must not move. Both locales share
+   one stylesheet, so the difference is expressed by language scope rather than
+   by a second layout: `[lang="en"]` is the mirror of the `[lang="ar"]` scope
+   already used for the Arabic headline in pages.css.
+   The type steps down by roughly one seventh and the plate gives back a few
+   percent of its column, so text and image shrink together and the existing
+   hierarchy — statement first, plate as partner — is preserved rather than
+   redesigned. Only size changes; wording, colour, imagery and order do not.
+   ------------------------------------------------------------------------- */
+@media (min-width: 62rem) {
+  [lang="en"] .home-hero__title {
+    font-size: clamp(2.45rem, 3.3vw, 3.45rem);
+  }
+
+  [lang="en"] .home-hero__lede {
+    font-size: clamp(0.95rem, 1.2vw, 1.02rem);
+  }
+
+  [lang="en"] .home-hero__markers {
+    margin-block-start: var(--space-md);
+  }
+
+  /* Sizing only: the two actions keep their variant, wording and icon. */
+  [lang="en"] .home-hero__actions {
+    margin-block-start: clamp(1.1rem, 1.5vw, 1.45rem);
+  }
+
+  [lang="en"] .home-hero__actions .btn--lg {
+    --btn-pad-y: 0.9rem;
+    --btn-pad-x: 1.7rem;
+    min-block-size: 2.95rem;
+    font-size: 0.94rem;
+  }
+
+  /* The plate keeps its partner role at a slightly lighter weight. */
+  [lang="en"] .home-hero__grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   D · RESULTS — ENGLISH ONLY, DESKTOP ONLY
+   This hero's plate is a square source inside a 4:3 frame, so the frame reads
+   taller than the copy beside it. The Arabic version is approved and is not
+   touched; the English version alone resolves to 3:2, which returns roughly a
+   tenth of the height without changing the photograph, its crop anchor or the
+   figure's caption.
+   WHY BOTH PROPERTIES: `.editorial-image` sets `block-size: 100%`, so the
+   image's own `aspect-ratio` cannot govern while its containing block is
+   indefinite. `block-size: auto` hands the block axis back to the ratio. The
+   figure itself is NOT given a ratio here because this figure also contains a
+   `<figcaption>`; a ratio on the figure would compress the caption out of its
+   own box.
+   ------------------------------------------------------------------------- */
+@media (min-width: 62rem) {
+  [lang="en"] .results-hero__figure > .img-hero {
+    aspect-ratio: 3 / 2;
+    block-size: auto;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   E · MOBILE — HERO SEPARATION
+   Clinic, Doctors, Results and FAQ (both languages). Each hero photograph ends
+   hard against the section beneath it once the copy above it wraps on a narrow
+   column. Two corrections, both mobile-only, both geometric:
+     1. the plate's block axis returns to `auto`, so its own ratio governs and
+        the image can neither stretch nor overrun its figure;
+     2. the hero section gains one deliberate step of block-end padding, so the
+        next section starts after clear air rather than against the caption.
+   Desktop is excluded by the media query, which is what keeps desktop FAQ and
+   every approved desktop hero exactly as they are.
+   ------------------------------------------------------------------------- */
+@media (max-width: 61.99rem) {
+  :is(.clinic-hero__figure, .doctors-hero__figure,
+      .results-hero__figure, .faq-page-hero__figure) > .img-hero {
+    block-size: auto;
+  }
+
+  :is(.clinic-hero, .doctors-hero, .results-hero, .faq-page-hero) {
+    padding-block-end: var(--space-2xl);
+  }
+}
